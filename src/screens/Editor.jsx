@@ -4,8 +4,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft, Undo2, Redo2, Volume2, VolumeX, Check, Sticker, Scissors, PenLine, ImagePlus,
-  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music,
+  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music, Crop,
 } from 'lucide-react';
+import CropSheet from '../components/CropSheet.jsx';
 import { SongSheet } from '../components/MusicCassette.jsx';
 import { embedUrl, bgMusic } from '../lib/music.js';
 import Page, { PAPER_TONES, PAPER_TEXTURES } from '../components/Page.jsx';
@@ -50,6 +51,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   const [sel, setSel] = useState(null);
   const [sheet, setSheet] = useState(null);
   const [editing, setEditing] = useState(null); // { id, text, font }
+  const [cropId, setCropId] = useState(null);
   const [hint, setHint] = useState(true);
   const past = useRef([]);
   const future = useRef([]);
@@ -202,10 +204,18 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   const onItemPointerDown = (ev, it) => {
     if (ev.button && ev.button !== 0) return;
     const now = Date.now();
-    if (lastTap.current.id === it.id && now - lastTap.current.t < 320 && TEXT_TYPES.includes(it.type)) {
-      lastTap.current = { id: null, t: 0 };
-      openEdit(it);
-      return;
+    if (lastTap.current.id === it.id && now - lastTap.current.t < 320) {
+      if (TEXT_TYPES.includes(it.type)) {
+        lastTap.current = { id: null, t: 0 };
+        openEdit(it);
+        return;
+      }
+      if (it.type === 'photo' && it.props?.src) {
+        lastTap.current = { id: null, t: 0 };
+        setSel(it.id);
+        setCropId(it.id);
+        return;
+      }
     }
     lastTap.current = { id: it.id, t: now };
     itemSound.pick(it.type);
@@ -280,8 +290,14 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     try {
       const src = await fileToSmallDataUrl(f);
       const target = page.items.find((i) => i.id === photoTarget.current);
-      if (target) commit(patchItem(entry, target.id, { props: { ...target.props, src } }));
-      else addItem('photo', { src }, 44);
+      // a new photo starts centred, then the crop sheet opens straight away
+      if (target) {
+        commit(patchItem(entry, target.id, { props: { ...target.props, src, crop: undefined } }));
+        setCropId(target.id);
+      } else {
+        const it = addItem('photo', { src }, 44);
+        setCropId(it.id);
+      }
       sound.slide();
       track('editor_photo');
     } catch {
@@ -436,7 +452,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
               editable
               selectedId={sel}
               onItemPointerDown={onItemPointerDown}
-              onItemDoubleTap={(it) => TEXT_TYPES.includes(it.type) && openEdit(it)}
+              onItemDoubleTap={(it) => (TEXT_TYPES.includes(it.type) ? openEdit(it) : it.type === 'photo' && it.props?.src && setCropId(it.id))}
               onPhoto={(it) => {
                 if (!drag.current?.moved) pickPhoto(it);
               }}
@@ -473,6 +489,11 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
           {selected && TEXT_TYPES.includes(selected.type) ? (
             <Press size="sm" onClick={() => openEdit(selected)}>
               <Pencil aria-hidden="true" /> Edit
+            </Press>
+          ) : null}
+          {selected?.type === 'photo' && selected.props?.src ? (
+            <Press size="sm" onClick={() => setCropId(selected.id)}>
+              <Crop aria-hidden="true" /> Crop
             </Press>
           ) : null}
           {selected?.type === 'photo' ? (
@@ -618,6 +639,22 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
           ))}
         </div>
       </Sheet>
+
+      <CropSheet
+        item={page.items.find((i) => i.id === cropId && i.props?.src) || null}
+        onClose={() => setCropId(null)}
+        onChangePhoto={() => {
+          const it = page.items.find((i) => i.id === cropId);
+          setCropId(null);
+          if (it) pickPhoto(it);
+        }}
+        onSave={({ crop, shape }) => {
+          const it = page.items.find((i) => i.id === cropId);
+          if (it) commit(patchItem(entry, it.id, { props: { ...it.props, crop, shape } }));
+          setCropId(null);
+          track('editor_crop', { shape });
+        }}
+      />
 
       <SongSheet
         open={sheet === 'song'}

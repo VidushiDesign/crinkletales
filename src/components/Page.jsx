@@ -26,6 +26,27 @@ function tapeBg(pattern, color) {
   return color;
 }
 
+// Photo frames: the picture is never cut. We store which part shows
+// (x / y focus in %, zoom) and the frame shape.
+export const PHOTO_SHAPES = { tall: '4 / 5', square: '1 / 1', wide: '4 / 3' };
+export function PhotoView({ src, crop, shape }) {
+  const c = { x: 50, y: 50, zoom: 1, ...(crop || {}) };
+  return (
+    <div className="photo-window" style={{ aspectRatio: PHOTO_SHAPES[shape] || PHOTO_SHAPES.tall }}>
+      <img
+        src={src}
+        alt=""
+        draggable="false"
+        style={{
+          objectPosition: `${c.x}% ${c.y}%`,
+          transform: `scale(${c.zoom})`,
+          transformOrigin: `${c.x}% ${c.y}%`,
+        }}
+      />
+    </div>
+  );
+}
+
 function ItemBody({ it, skin, onPhoto }) {
   const p = it.props || {};
   switch (it.type) {
@@ -37,10 +58,10 @@ function ItemBody({ it, skin, onPhoto }) {
       return (
         <div className="pi-photo">
           {p.src ? (
-            <img src={p.src} alt="" draggable="false" />
+            <PhotoView src={p.src} crop={p.crop} shape={p.shape} />
           ) : (
             onPhoto ? (
-              <button type="button" className="pi-photo-empty" onClick={onPhoto}>
+              <button type="button" className="pi-photo-empty" onClick={onPhoto} style={{ aspectRatio: PHOTO_SHAPES[p.shape] || PHOTO_SHAPES.tall }}>
                 <Camera aria-hidden="true" />
                 <span>tap to add a photo</span>
               </button>

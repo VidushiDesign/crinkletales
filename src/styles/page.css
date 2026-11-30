@@ -102,14 +102,14 @@
 
 /* photo */
 .pi-photo { padding: 2.2cqw 2.2cqw 7cqw; }
-.pi-photo img,
 .pi-photo-empty {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
-  object-fit: cover;
   pointer-events: none;
 }
+.photo-window { position: relative; width: 100%; overflow: hidden; }
+.photo-window img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .pi-photo-empty {
   pointer-events: auto;
   display: flex;

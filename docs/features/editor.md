@@ -11,6 +11,8 @@
 - 6 tools: Stick, Tape, Write, Photo, Paper (texture, colour, add/remove page), Style (Pop or Japandi, picked visually).
 - History keeps the last 60 changes. Keyboard: Cmd/Ctrl+Z, Shift for redo, arrows nudge, Delete removes.
 
+**Photo crop** (`src/components/CropSheet.jsx`, `PhotoView` in `Page.jsx`): drag to move, zoom 1x to 3x (slider, pinch or scroll), frame shapes tall / square / wide. Stored as `props.crop = { x, y, zoom }` and `props.shape`; the photo itself is never cut.
+
 **Rules and gotchas**
 - Photos are shrunk to 900px JPEG before saving (`src/lib/image.js`) so the journal fits in browser storage (about 5 MB).
 - Pages are capped at 3 per entry for now.
