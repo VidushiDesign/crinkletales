@@ -11,7 +11,6 @@ const MIC_MESSAGES = {
   unsupported: 'Talk mode needs Chrome, Edge or Safari. You can type instead.',
   'not-allowed': 'The mic is blocked here. Allow it in your browser, or type instead.',
   'service-not-allowed': 'The mic is blocked here. Allow it in your browser, or type instead.',
-  'no-speech': 'I didn’t catch anything. Try again, a little closer to the mic.',
   'audio-capture': 'No microphone found. You can type instead.',
   network: 'Speech needs an internet connection. You can type instead.',
 };
@@ -162,16 +161,32 @@ export default function Capture({ params = {}, back, onMake }) {
               </Press>
             </div>
           ) : null}
-          <div className="transcript" aria-live="polite" data-clarity-mask="true">
-            {text || interim ? (
-              <>
-                {text} <span className="interim">{interim}</span>
-                {rec ? <span className="caret" aria-hidden="true" /> : null}
-              </>
-            ) : (
-              <span className="muted">Your words will appear here as you talk.</span>
-            )}
-          </div>
+          {!rec && text ? (
+            <div className="transcript-edit">
+              <label htmlFor="talk-text" className="eyebrow">
+                tap to fix any words it misheard
+              </label>
+              <textarea
+                id="talk-text"
+                className="story-input small"
+                data-clarity-mask="true"
+                value={text}
+                rows={5}
+                onChange={(e) => setText(e.target.value)}
+              />
+            </div>
+          ) : (
+            <div className="transcript" aria-live="polite" data-clarity-mask="true">
+              {text || interim ? (
+                <>
+                  {text} <span className="interim">{interim}</span>
+                  {rec ? <span className="caret" aria-hidden="true" /> : null}
+                </>
+              ) : (
+                <span className="muted">Your words will appear here as you talk. Pause as long as you like; it keeps listening until you press stop.</span>
+              )}
+            </div>
+          )}
           <div className="talk-controls">
             <Press
               variant="icon"

@@ -312,6 +312,7 @@ button.memory:active { transform: scale(0.98); }
 .transcript { min-height: 120px; padding: var(--s4); background: var(--cream); border: var(--border); border-radius: var(--radius-md); font: 400 var(--text-lg)/1.45 var(--font-hand); }
 .transcript .interim { color: var(--grey); }
 .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--cobalt); vertical-align: text-bottom; animation: blink 1s steps(2) infinite; }
+.transcript-edit { display: flex; flex-direction: column; gap: var(--s2); }
 .talk-controls { display: flex; justify-content: space-between; align-items: center; }
 .rec-btn {
   width: 76px;

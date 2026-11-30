@@ -7,7 +7,7 @@ One key in localStorage: `crinkletales:v1` → `{ entries, settings }`. If stora
 Made in code with the Web Audio API (shaped noise), so there are no audio files and no licences. paper, tape, sticker, page, tap, scrunch. Muted from the editor or the You screen.
 
 ## Talk mode (`src/lib/speech.js`)
-The browser's own speech-to-text. Works in Chrome, Edge and Safari; Firefox falls back to typing. Language en-IN. Every error shows a "Type instead" button. The mic is blocked inside the claude.ai preview, so test talk mode on the live GitHub Pages link.
+The browser's own speech-to-text. Works in Chrome, Edge and Safari; Firefox falls back to typing. Language en-IN. Pauses ("no-speech") are not errors: the session restarts quietly until the person presses stop. After stopping, the transcript becomes editable. Real errors show a "Type instead" button. The mic is blocked inside the claude.ai preview, so test talk mode on the live GitHub Pages link.
 
 ## Analytics (`src/lib/track.js`)
 Microsoft Clarity: session recordings, heatmaps and rage clicks. Loads only on vidushidesign.github.io and only when `CLARITY_ID` is set. Privacy, two layers: the Clarity project uses **Strict** masking (all text hidden), and every element showing what someone wrote, named, played or photographed carries `data-clarity-mask="true"` (pages, notes, transcript, story box, pocket, titles, memory card, insight line, song name, name field). `track(name, props)` sends named events (entry made, page skipped, style switched, song added...) with small labels only, never text. Clarity's terms say it shouldn't be used on sites aimed at under-18s, so keep that in mind if the audience changes.

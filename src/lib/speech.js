@@ -29,23 +29,42 @@ export function startListening({ onText, onError, onEnd, lang = 'en-IN' }) {
     let interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i];
-      if (r.isFinal) finalText += r[0].transcript.trim() + '. ';
+      if (r.isFinal) {
+        // each spoken chunk becomes a tidy sentence: capital letter, full stop
+        let t = r[0].transcript.trim();
+        if (!t) continue;
+        t = t.charAt(0).toUpperCase() + t.slice(1);
+        finalText += /[.!?]$/.test(t) ? t + ' ' : t + '. ';
+      }
       else interim += r[0].transcript;
     }
     onText?.(finalText, interim);
   };
-  rec.onerror = (e) => onError?.(e.error || 'error');
-  rec.onend = () => {
-    // Chrome stops after silence. Restart unless the user stopped it.
-    if (!stopped) {
-      try {
-        rec.start();
-        return;
-      } catch {
-        /* fall through */
-      }
+  // Pauses are normal: Chrome reports "no-speech" and ends the session
+  // after a few quiet seconds. Those aren't real errors, so we just keep
+  // listening until the person presses stop.
+  const SOFT = ['no-speech', 'aborted'];
+  rec.onerror = (e) => {
+    const err = e.error || 'error';
+    if (SOFT.includes(err)) return;
+    stopped = true;
+    onError?.(err);
+  };
+  let retries = 0;
+  const restart = () => {
+    if (stopped) return onEnd?.();
+    try {
+      rec.start();
+      retries = 0;
+    } catch {
+      // the browser may not be ready yet; try again shortly, a few times
+      if (++retries <= 5) setTimeout(restart, 300);
+      else onEnd?.();
     }
-    onEnd?.();
+  };
+  rec.onend = () => {
+    if (stopped) return onEnd?.();
+    setTimeout(restart, 150);
   };
   try {
     rec.start();

@@ -71,3 +71,8 @@
 
 ## v0.5.2 (30 Nov 2026)
 - Latest pages shelf: the newest page is featured bigger; the rest are equal; long titles truncate instead of stretching a card (bug)
+
+## v0.5.3 (30 Nov 2026)
+- Talk mode keeps listening through pauses until you press stop (Chrome ends sessions after a few quiet seconds; we now restart quietly instead of stopping)
+- After recording, your words become an editable box ("tap to fix any words it misheard") so speech mistakes are easy to correct
+- Each spoken chunk starts with a capital letter and ends with a full stop
