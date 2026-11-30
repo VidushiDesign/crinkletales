@@ -32,7 +32,7 @@ export default function Entry({ entry, back, go, onDelete, onUpdate, onMakePages
         <Press variant="icon" aria-label="Back" onClick={back}>
           <ArrowLeft aria-hidden="true" />
         </Press>
-        <div className="topbar-title">
+        <div className="topbar-title" data-clarity-mask="true">
           <strong>{entry.title}</strong>
           <span>{dateLabel(entry.createdAt)}</span>
         </div>
@@ -81,7 +81,7 @@ export default function Entry({ entry, back, go, onDelete, onUpdate, onMakePages
 
       {entry.pages.length ? (
       <section className={`pocket ${pocket ? 'is-open' : ''}`}>
-        <div className="pocket-card" id="pocket-story" aria-hidden={!pocket}>
+        <div className="pocket-card" id="pocket-story" aria-hidden={!pocket} data-clarity-mask="true">
           <p className="eyebrow">the full story</p>
           <p className="pocket-text">{entry.text}</p>
           <dl className="pocket-meta">

@@ -10,7 +10,7 @@ Made in code with the Web Audio API (shaped noise), so there are no audio files 
 The browser's own speech-to-text. Works in Chrome, Edge and Safari; Firefox falls back to typing. Language en-IN. Every error shows a "Type instead" button. The mic is blocked inside the claude.ai preview, so test talk mode on the live GitHub Pages link.
 
 ## Analytics (`src/lib/track.js`)
-`track(name, props)` sends to GoatCounter once its script is in `index.html`. Events: screen views, intro completed or skipped, entry made (mode, words), entry created (theme, pages), editor actions, style switched, pocket opened, insights viewed, mic errors, feedback clicked. Never the text.
+Microsoft Clarity: session recordings, heatmaps and rage clicks. Loads only on vidushidesign.github.io and only when `CLARITY_ID` is set. Privacy, two layers: the Clarity project uses **Strict** masking (all text hidden), and every element showing what someone wrote, named, played or photographed carries `data-clarity-mask="true"` (pages, notes, transcript, story box, pocket, titles, memory card, insight line, song name, name field). `track(name, props)` sends named events (entry made, page skipped, style switched, song added...) with small labels only, never text. Clarity's terms say it shouldn't be used on sites aimed at under-18s, so keep that in mind if the audience changes.
 
 ## Music (`src/lib/music.js`, `src/lib/compose.js`)
 Background music starts after the first tap. Tracks are either composed live in code (`gen`, see `PIECES` in compose.js) or MP3 files in `public/music/`. The background player ducks while recording and while an entry's song plays. Entry songs can be an app track or a YouTube/Spotify link (embeds only play on the live site, not in the claude.ai preview).

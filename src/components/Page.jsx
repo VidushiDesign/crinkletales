@@ -116,7 +116,7 @@ function ItemBody({ it, skin, onPhoto }) {
 // Skipped-page entries: just the words on lined paper.
 export function NoteThumb({ entry, full = false }) {
   return (
-    <div className={`note-thumb ${full ? 'is-full' : ''}`}>
+    <div className={`note-thumb ${full ? 'is-full' : ''}`} data-clarity-mask="true">
       <p>{full ? entry.text : entry.text.slice(0, 160)}</p>
       <span className="note-thumb-tag">no page</span>
     </div>
@@ -142,6 +142,7 @@ export default function Page({
   return (
     <div
       className={`page skin-${skin} tex-${texture} ${editable ? 'is-editable' : ''} ${className}`}
+      data-clarity-mask="true"
       style={{ backgroundColor: tone }}
       onPointerDown={editable ? onBackgroundPointerDown : undefined}
     >

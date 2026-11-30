@@ -76,7 +76,7 @@ export default function Home({ data, go }) {
         </div>
         <h1>
           {greeting()},{' '}
-          <span className="hl">{settings.name ? `${settings.name}.` : 'you.'}</span>
+          <span className="hl" data-clarity-mask="true">{settings.name ? `${settings.name}.` : 'you.'}</span>
         </h1>
       </header>
 
@@ -146,7 +146,7 @@ export default function Home({ data, go }) {
                   <NoteThumb entry={memory.entry} />
                 )}
               </span>
-              <span className="memory-text">
+              <span className="memory-text" data-clarity-mask="true">
                 <span className="eyebrow">{memory.when}</span>
                 <strong>{memory.entry.title}</strong>
                 {memory.line ? <span className="memory-line">“{memory.line}”</span> : null}
@@ -154,7 +154,7 @@ export default function Home({ data, go }) {
             </button>
           ) : (
             <section className="card memory is-empty">
-              <span className="memory-text">
+              <span className="memory-text" data-clarity-mask="true">
                 <span className="eyebrow">on this day</span>
                 <strong>Your memories will resurface here.</strong>
                 <span className="memory-line">Keep a few pages and they’ll come back to say hi.</span>
@@ -184,7 +184,7 @@ export default function Home({ data, go }) {
                 onClick={() => go('entry', { id: e.id })}
               >
                 {e.pages.length ? <Page page={e.pages[0]} skin={e.style} /> : <NoteThumb entry={e} />}
-                <span className="shelf-cap">{e.title}</span>
+                <span className="shelf-cap" data-clarity-mask="true">{e.title}</span>
               </button>
             ))}
           </div>

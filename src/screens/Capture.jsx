@@ -162,7 +162,7 @@ export default function Capture({ params = {}, back, onMake }) {
               </Press>
             </div>
           ) : null}
-          <div className="transcript" aria-live="polite">
+          <div className="transcript" aria-live="polite" data-clarity-mask="true">
             {text || interim ? (
               <>
                 {text} <span className="interim">{interim}</span>
@@ -206,6 +206,7 @@ export default function Capture({ params = {}, back, onMake }) {
             id="story"
             ref={taRef}
             className="story-input"
+            data-clarity-mask="true"
             value={text}
             placeholder="Start anywhere. “Had chai with Mom after work and it rained…”"
             onChange={(e) => setText(e.target.value)}
@@ -215,7 +216,7 @@ export default function Capture({ params = {}, back, onMake }) {
         </div>
       )}
 
-      <div className="spotted" aria-live="polite">
+      <div className="spotted" aria-live="polite" data-clarity-mask="true">
         <p className="eyebrow">{chips.length ? 'spotted for your page' : 'I’ll look for places, people, food and feelings'}</p>
         <div className="chip-row">
           {chips.map((c, i) => (

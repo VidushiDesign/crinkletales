@@ -53,7 +53,7 @@ export default function MusicCassette({ music, onChange }) {
         <div className={`cassette mini-cassette ${playing ? 'is-rec' : ''}`}>
           <div className="cassette-label">
             <Music aria-hidden="true" />
-            <span className="np">
+            <span className="np" data-clarity-mask="true">
               <small>now playing</small>
               <strong>{title}</strong>
             </span>
@@ -135,11 +135,11 @@ export function SongSheet({ open, music, onClose, onSave }) {
 
   return (
     <Sheet open={open} onClose={onClose} title="A song for this memory">
-      <label className="field">
+      <label className="field" data-clarity-mask="true">
         <span>Song name</span>
         <input value={title} placeholder="e.g. Tum Se Hi" onChange={(e) => setTitle(e.target.value)} />
       </label>
-      <label className="field">
+      <label className="field" data-clarity-mask="true">
         <span>YouTube or Spotify link</span>
         <input
           value={link}

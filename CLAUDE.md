@@ -26,7 +26,7 @@ Talk or type your day; it becomes an editable junk journal page. Free, open sour
 Use `var(--token)`, never raw hex in app.css. Page skins: Pop and Japandi (see docs/features/page-styles.md).
 
 ## Hard rules
-- Never send what people write anywhere. Analytics (`track()`) records actions only, never text.
+- Never send what people write anywhere. Analytics (`track()`, Microsoft Clarity) records actions only, never text. Any element that shows user text, names, songs or photos must carry `data-clarity-mask="true"`.
 - No new npm dependencies without asking.
 - Every tappable thing uses `<Press>` or `<Chip>` so press feel and sound stay consistent.
 - No `alert`, `confirm` or `prompt`: use `<Confirm>` and `<Sheet>`.

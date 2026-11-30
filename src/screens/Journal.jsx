@@ -36,7 +36,7 @@ export default function Journal({ data, go }) {
     <div className="screen journal">
       <div className={`cover ${open ? 'is-open' : ''}`}>
         <div className="cover-front" aria-hidden={open}>
-          <span className="cover-label">
+          <span className="cover-label" data-clarity-mask="true">
             {settings.name ? `${settings.name}’s` : 'my'}
             <strong>crinkletales</strong>
           </span>
@@ -71,7 +71,7 @@ export default function Journal({ data, go }) {
                 {e.pages.length ? <Page page={e.pages[0]} skin={e.style} /> : <NoteThumb entry={e} />}
                 {e.pages.length > 1 ? <span className="entry-pages">{e.pages.length} pages</span> : null}
               </div>
-              <div className="entry-meta">
+              <div className="entry-meta" data-clarity-mask="true">
                 <strong>{e.title}</strong>
                 <span>
                   {dateLabel(e.createdAt)} · {e.theme}

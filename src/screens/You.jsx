@@ -21,7 +21,7 @@ export default function You({ data, setSettings, onWipe, replayIntro }) {
       </header>
 
       <section className="card">
-        <label className="field">
+        <label className="field" data-clarity-mask="true">
           <span>What should your journal call you?</span>
           <input
             value={name}
@@ -81,8 +81,9 @@ export default function You({ data, setSettings, onWipe, replayIntro }) {
         <div>
           <strong>Your pages never leave this device.</strong>
           <p className="muted">
-            No account, no cloud. Stories and photos are saved in this browser only. We count taps and screens to
-            improve the app, never what you write. Clearing your browser data clears your journal.
+            No account, no cloud. Stories and photos are saved in this browser only. To improve the app we use
+            Microsoft Clarity to see taps, scrolls and where people get stuck, with all text and photos hidden, so
+            what you write is never seen. Clearing your browser data clears your journal.
           </p>
         </div>
       </section>

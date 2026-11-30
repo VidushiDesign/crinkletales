@@ -74,7 +74,7 @@ export default function Insights({ data, go }) {
         </section>
       ) : (
         <section className="card insight-card">
-          <div className="insight-top">
+          <div className="insight-top" data-clarity-mask="true">
             <span className="insight-face">
               <MoodFace mood={stats.mood} />
             </span>

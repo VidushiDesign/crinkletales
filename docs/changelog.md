@@ -57,3 +57,9 @@
 
 ## v0.4.5 (30 Nov 2026)
 - Insights "coming soon" cards: title and description sit together instead of spreading apart
+
+## v0.5 (30 Nov 2026)
+- Microsoft Clarity wired in for session recordings, heatmaps and rage clicks (switches on once the project ID is added; live site only)
+- Two privacy layers: Strict masking in the Clarity project, plus data-clarity-mask on every element showing what people write, name, play or photograph
+- Named events (entry made, page skipped, style switched, song added) sent to Clarity as Smart events, labels only
+- Privacy note on the You screen and README updated to say so

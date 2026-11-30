@@ -15,7 +15,7 @@ Live link: _added after the first deploy_
 - **Notice things:** a small insight about your pages, with more coming.
 
 ## Privacy
-No account, no server. Stories and photos live in your browser's storage. Analytics count screens and taps, never what you write.
+No account, no server. Stories and photos live in your browser's storage. We use Microsoft Clarity (strict masking) to see taps, scrolls and where people get stuck; all text and photos are hidden, so what people write is never recorded.
 
 ---
 

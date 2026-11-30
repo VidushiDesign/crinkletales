@@ -624,6 +624,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
             </label>
             <textarea
               id="edit-text"
+              data-clarity-mask="true"
               className="story-input small"
               autoFocus
               rows={editing.type === 'note' ? 6 : 3}
