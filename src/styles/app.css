@@ -542,7 +542,7 @@ button.memory:active { transform: scale(0.98); }
 .tb-feelings { background: #ffd5c8; }
 .soon-label { margin-bottom: calc(-1 * var(--s3)); }
 .soon-grid { display: grid; grid-template-columns: 1fr; gap: var(--s3); }
-.soon { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s3); align-items: center; padding: var(--s3) var(--s4); border: 2px dashed var(--ink); border-radius: var(--radius-md); opacity: 0.72; }
+.soon { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s3); align-items: center; align-content: center; padding: var(--s3) var(--s4); border: 2px dashed var(--ink); border-radius: var(--radius-md); opacity: 0.72; }
 .soon svg { grid-row: span 2; width: 24px; height: 24px; }
 .soon span { font-size: var(--text-sm); color: var(--grey); }
 

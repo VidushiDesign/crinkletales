@@ -54,3 +54,6 @@
 ## v0.4.4 (25 Nov 2026)
 - Song button in the editor top bar: add a song to the memory while you build it (turns red once a song is added)
 - The speaker button is labelled "sounds" so it is clear it only mutes crinkle sounds (labels show on desktop)
+
+## v0.4.5 (30 Nov 2026)
+- Insights "coming soon" cards: title and description sit together instead of spreading apart
