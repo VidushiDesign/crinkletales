@@ -224,8 +224,8 @@ button.memory:active { transform: scale(0.98); }
 .memory-text strong { font: 700 var(--text-md)/1.2 var(--font-display); }
 .memory-line { font: 400 var(--text-sm)/1.35 var(--font-hand); color: #3d4a33; }
 .memory.is-empty .memory-line { color: var(--grey); }
-.shelf { display: flex; gap: var(--s4); overflow-x: auto; padding: var(--s2) var(--s1) var(--s4); scroll-snap-type: x mandatory; }
-.shelf-item { flex: 0 0 40%; scroll-snap-align: start; border: 0; background: none; padding: 0; text-align: left; transform: rotate(var(--tilt)); transition: transform var(--dur-med) var(--ease-spring); }
+.shelf { display: flex; align-items: flex-end; gap: var(--s4); overflow-x: auto; padding: var(--s2) var(--s1) var(--s4); scroll-snap-type: x mandatory; }
+.shelf-item { flex: 0 0 40%; min-width: 0; scroll-snap-align: start; border: 0; background: none; padding: 0; text-align: left; transform: rotate(var(--tilt)); transition: transform var(--dur-med) var(--ease-spring); }
 
 /* ---- background music player ---- */
 .now-playing {
@@ -278,7 +278,9 @@ button.memory:active { transform: scale(0.98); }
 .np-mini.is-playing .reel { animation: spin 2.4s linear infinite; }
 .np-mini:active { transform: scale(0.92); }
 .shelf-item:active { transform: rotate(0) scale(0.97); }
-.shelf-cap { display: block; margin-top: var(--s2); font-weight: 600; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelf-item:first-child { flex-basis: 52%; }
+.shelf-item:first-child .shelf-cap { font-size: var(--text-md); }
+.shelf-cap { display: block; max-width: 100%; margin-top: var(--s2); font-weight: 600; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-recent { display: flex; flex-direction: column; gap: var(--s3); }
 
 /* ---- capture ---- */
@@ -691,6 +693,7 @@ button.memory:active { transform: scale(0.98); }
   .memory-thumb { width: 72px; }
   .shelf { display: flex; overflow: visible; gap: 28px; }
   .shelf-item { flex: 0 0 160px; }
+  .shelf-item:first-child { flex-basis: 220px; }
   .now-playing { z-index: 21; left: var(--s4); right: auto; bottom: var(--s5); width: 198px; max-width: none; margin: 0; flex-wrap: wrap; border-radius: 14px; padding: 10px; gap: 8px; box-shadow: var(--shadow-md); }
   .now-playing .np-text { order: -1; flex-basis: 100%; background: var(--cream); color: var(--ink); border: var(--border); border-radius: 7px; padding: 6px 8px; }
   .now-playing .np-reels { flex: 1; }
