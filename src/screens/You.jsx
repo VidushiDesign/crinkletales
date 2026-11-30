@@ -81,9 +81,8 @@ export default function You({ data, setSettings, onWipe, replayIntro }) {
         <div>
           <strong>Your pages never leave this device.</strong>
           <p className="muted">
-            No account, no cloud. Stories and photos are saved in this browser only. To improve the app we use
-            Microsoft Clarity to see taps, scrolls and where people get stuck, with all text and photos hidden, so
-            what you write is never seen. Clearing your browser data clears your journal.
+            No account, no cloud, no tracking. Stories and photos are saved in this browser only, and nothing about
+            what you write or do is sent anywhere. Clearing your browser data clears your journal.
           </p>
         </div>
       </section>

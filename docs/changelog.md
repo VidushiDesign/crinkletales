@@ -81,3 +81,6 @@
 - Crop photos inside their frame: drag to move, zoom with the slider, pinch or scroll, and pick the frame shape (Tall 4:5, Square, Wide 4:3)
 - The crop sheet opens straight after you add a photo; reopen it with the Crop button or by double-tapping the photo
 - Non-destructive: the full photo is kept and only the visible area is stored, so you can re-crop any time
+
+## v0.6.1 (30 Nov 2026)
+- Privacy note corrected: analytics are switched off for round 1 (testing is done by watching people instead), so the app now says "no tracking"
