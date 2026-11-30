@@ -7,6 +7,7 @@ import {
   StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music,
 } from 'lucide-react';
 import { SongSheet } from '../components/MusicCassette.jsx';
+import { embedUrl, bgMusic } from '../lib/music.js';
 import Page, { PAPER_TONES, PAPER_TEXTURES } from '../components/Page.jsx';
 import Doodle, { DOODLE_KINDS } from '../components/Doodle.jsx';
 import { Press, Sheet, Chip } from '../components/ui.jsx';
@@ -69,6 +70,14 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     const t = setTimeout(() => setHint(false), 5000);
     return () => clearTimeout(t);
   }, []);
+
+  // this memory's song: background music steps aside while it's here
+  const songSrc = embedUrl(entry.music);
+  useEffect(() => {
+    if (!songSrc) return;
+    bgMusic.duck();
+    return () => bgMusic.unduck();
+  }, [songSrc]);
 
   // ---- history ----
   const commit = useCallback(
@@ -453,6 +462,12 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
           </div>
           {hint ? <div className="editor-hint">Drag to move · double-tap words to edit</div> : null}
         </div>
+
+        {songSrc ? (
+          <div className="editor-song embed embed-spotify" key={songSrc}>
+            <iframe src={songSrc} title="This memory’s song on Spotify" allow="autoplay; encrypted-media; clipboard-write" loading="lazy" />
+          </div>
+        ) : null}
 
         <div className={`selbar ${selected ? 'is-on' : ''}`} aria-hidden={!selected}>
           {selected && TEXT_TYPES.includes(selected.type) ? (

@@ -63,3 +63,8 @@
 - Two privacy layers: Strict masking in the Clarity project, plus data-clarity-mask on every element showing what people write, name, play or photograph
 - Named events (entry made, page skipped, style switched, song added) sent to Clarity as Smart events, labels only
 - Privacy note on the You screen and README updated to say so
+
+## v0.5.1 (30 Nov 2026)
+- Memory songs are Spotify links only, shown as a slim 80px Spotify bar (audio, no video). YouTube removed because its rules require the video to stay visible
+- The song plays while you decorate: the Spotify bar sits in the editor too, and background music steps aside while a memory has a song
+- Older YouTube songs show a "swap it for a Spotify link" note with a Swap song button

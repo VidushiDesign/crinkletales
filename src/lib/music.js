@@ -110,9 +110,9 @@ export function parseSongLink(raw = '') {
   return null;
 }
 
+// Only Spotify is embedded (compact, audio only). YouTube's rules require
+// its video to stay visible, so YouTube links are not played in the app.
 export function embedUrl(music) {
-  if (music?.kind === 'youtube')
-    return `https://www.youtube-nocookie.com/embed/${music.id}?autoplay=1&loop=1&playlist=${music.id}&rel=0&modestbranding=1`;
   if (music?.kind === 'spotify') return `https://open.spotify.com/embed/${music.type}/${music.id}?theme=0`;
   return null;
 }

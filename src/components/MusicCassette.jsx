@@ -1,11 +1,13 @@
 // The entry's music player. Lives outside the page, above it.
 // Empty: a dashed cassette that invites you to add a song.
-// Filled: a cassette showing "now playing", which plays when the entry opens.
+// Filled: a cassette showing the song, with a slim Spotify bar under it
+// (audio only, no video). YouTube can't be used: its rules don't allow
+// hiding the video, so older YouTube songs show a gentle "swap it" note.
 
 import { useEffect, useRef, useState } from 'react';
 import { Music, Play, Pause, Pencil, X, ExternalLink } from 'lucide-react';
-import { Press, Sheet, Chip } from './ui.jsx';
-import { TRACKS, trackById, parseSongLink, embedUrl, playTrack, bgMusic } from '../lib/music.js';
+import { Press, Sheet } from './ui.jsx';
+import { trackById, parseSongLink, embedUrl, playTrack, bgMusic } from '../lib/music.js';
 import { sound } from '../lib/sound.js';
 import { track } from '../lib/track.js';
 
@@ -23,7 +25,7 @@ export default function MusicCassette({ music, onChange }) {
     if (music.kind === 'track') {
       audioRef.current = playTrack(music.trackId);
       setPlaying(!!audioRef.current);
-    } else if (music.kind === 'youtube') setPlaying(true);
+    }
     return () => {
       audioRef.current?.pause();
       audioRef.current = null;
@@ -54,7 +56,7 @@ export default function MusicCassette({ music, onChange }) {
           <div className="cassette-label">
             <Music aria-hidden="true" />
             <span className="np" data-clarity-mask="true">
-              <small>now playing</small>
+              <small>{music.kind === 'spotify' ? 'this memory’s song' : 'now playing'}</small>
               <strong>{title}</strong>
             </span>
           </div>
@@ -93,10 +95,21 @@ export default function MusicCassette({ music, onChange }) {
           />
         </div>
       ) : null}
-      {music?.url ? (
-        <a className="open-link" href={music.url} target="_blank" rel="noreferrer">
-          open in {SOURCE[music.kind]} <ExternalLink aria-hidden="true" />
-        </a>
+      {music?.kind === 'spotify' ? <p className="player-hint">tap play on the Spotify bar to listen</p> : null}
+      {music && music.kind !== 'spotify' && music.kind !== 'track' ? (
+        <div className="player-note" role="note">
+          <p>YouTube songs can’t play inside Crinkletales. Swap it for a Spotify link to hear it here.</p>
+          <div className="cta-row">
+            <Press size="sm" onClick={() => setOpen(true)}>
+              <Pencil aria-hidden="true" /> Swap song
+            </Press>
+            {music.url ? (
+              <a className="open-link" href={music.url} target="_blank" rel="noreferrer">
+                open in {SOURCE[music.kind]} <ExternalLink aria-hidden="true" />
+              </a>
+            ) : null}
+          </div>
+        </div>
       ) : null}
 
       <SongSheet
@@ -121,7 +134,7 @@ export function SongSheet({ open, music, onClose, onSave }) {
 
   useEffect(() => {
     if (open) {
-      setLink(music?.kind === 'track' ? '' : music?.url || '');
+      setLink(music?.kind === 'spotify' ? music.url : '');
       setTitle(music?.title || '');
       setErr('');
     }
@@ -129,7 +142,8 @@ export function SongSheet({ open, music, onClose, onSave }) {
 
   const save = () => {
     const parsed = parseSongLink(link);
-    if (!parsed) return setErr('Paste a YouTube or Spotify link, or pick a track below.');
+    if (parsed?.kind === 'youtube') return setErr('YouTube can’t play here. Find the song on Spotify and paste that link instead.');
+    if (!parsed || parsed.kind !== 'spotify') return setErr('Paste a Spotify link. In Spotify: Share, then Copy song link.');
     onSave({ ...parsed, title: title.trim() || null });
   };
 
@@ -140,18 +154,18 @@ export function SongSheet({ open, music, onClose, onSave }) {
         <input value={title} placeholder="e.g. Tum Se Hi" onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="field" data-clarity-mask="true">
-        <span>YouTube or Spotify link</span>
+        <span>Spotify link</span>
         <input
           value={link}
           inputMode="url"
-          placeholder="paste a link"
+          placeholder="open.spotify.com/track/…"
           onChange={(e) => {
             setLink(e.target.value);
             setErr('');
           }}
         />
       </label>
-      {err ? <p className="field-error" role="alert">{err}</p> : null}
+      {err ? <p className="field-error" role="alert">{err}</p> : <p className="muted small">In Spotify, tap Share, then Copy song link. Albums and playlists work too.</p>}
       <div className="cta-row">
         <Press variant="primary" onClick={save}>
           Save song
@@ -162,22 +176,6 @@ export function SongSheet({ open, music, onClose, onSave }) {
           </Press>
         ) : null}
       </div>
-      <p className="eyebrow">or pick a crinkletales track</p>
-      {TRACKS.length ? (
-        <div className="chip-row">
-          {TRACKS.map((t) => (
-            <Chip
-              key={t.id}
-              active={music?.kind === 'track' && music.trackId === t.id}
-              onClick={() => onSave({ kind: 'track', trackId: t.id, title: t.title })}
-            >
-              {t.title}
-            </Chip>
-          ))}
-        </div>
-      ) : (
-        <p className="muted small">App tracks are coming soon.</p>
-      )}
     </Sheet>
   );
 }
