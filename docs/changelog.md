@@ -92,3 +92,10 @@
 - Dropped the title and date header from the Story picture: it repeated what the page already says and could disagree if you edited the date. The page is bigger instead.
 - Editor: the song bar moved to the top, under the top bar. On desktop the page shrinks a little so everything fits on one screen with no scrolling.
 - New library: html-to-image (approved), to turn a page into a picture.
+
+## v0.7.1 (1 Dec 2026)
+**Why:** on an iPhone, the "I'll look for places, people, food and feelings" hint showed through the Make my page button (found by Vidushi on her phone).
+
+- The sticky bottom bar on the writing screen is now solid dotted paper, with a short fade above it, so text scrolls under it instead of showing through.
+- Greyed-out buttons are a solid pale colour instead of see-through.
+- The paper texture is now one shared token (`--paper-tex`), so any sticky bar can match the background.
