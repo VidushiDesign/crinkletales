@@ -502,7 +502,43 @@ button.memory:active { transform: scale(0.98); }
 .spread-page { flex: 0 0 88%; scroll-snap-align: center; position: relative; }
 .spread-page:only-child { flex-basis: 100%; }
 .spread-num { display: block; text-align: center; margin-top: var(--s2); font: 400 var(--text-xs)/1 var(--font-mono); color: var(--grey); }
-.entry-actions .btn { width: 100%; }
+.entry-actions { display: flex; gap: var(--s3); }
+.entry-actions .btn { flex: 1; }
+.entry-actions .btn:last-child:not(:first-child) { flex: 0 0 auto; }
+
+/* ---- share images (built off-screen, then turned into a picture) ---- */
+.share-host { position: fixed; left: -20000px; top: 0; pointer-events: none; }
+.share-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 36px 40px 28px;
+  box-sizing: border-box;
+  background-color: var(--vanilla);
+  background-image: radial-gradient(rgba(150, 105, 20, 0.22) 1.1px, transparent 1.5px);
+  background-size: 18px 18px;
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+.share-page { width: 100%; display: grid; place-items: center; }
+.share-story .share-page > * { width: 480px; } /* page fills the middle, clear of Instagram's top and bottom bars */
+.share-post .share-page > * { width: 392px; }
+.share-page .page { box-shadow: 6px 6px 0 var(--ink); }
+.share-page .note-thumb { aspect-ratio: 3 / 4; }
+.share-mark { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 99px; background: var(--cream); box-shadow: 2px 2px 0 var(--ink); }
+.share-mark-name { font: 700 12px/1 var(--font-display); }
+.share-mark-name b { background: var(--mustard); padding: 0 3px; border-radius: 3px; font-weight: 800; }
+.share-mark-url { font: 400 10px/1 var(--font-mono); color: var(--grey); }
+.share-count { font: 700 10px/1 var(--font-mono); padding-left: 10px; border-left: 1.5px solid var(--ink); }
+
+.share-previews { display: flex; gap: var(--s3); overflow-x: auto; padding: var(--s2) 2px var(--s3); min-height: 200px; align-items: center; }
+.share-preview { flex: none; height: 300px; width: auto; border: 2px solid var(--ink); border-radius: 10px; box-shadow: var(--shadow-sm); }
+.share-making { display: flex; align-items: center; gap: var(--s2); margin: 0 auto; font: 400 var(--text-md)/1 var(--font-hand); color: var(--grey); }
+.spin { animation: spin 1s linear infinite; width: 20px; height: 20px; }
+.shape-story { width: 8px; height: 14px; }
 .pocket { position: relative; display: flex; flex-direction: column; }
 .pocket-card {
   background: var(--cream);
@@ -727,10 +763,14 @@ button.memory:active { transform: scale(0.98); }
   .editor { display: grid; grid-template-rows: auto 1fr; padding: var(--s4) var(--s5); }
   .editor-body { display: grid; grid-template-columns: 88px 1fr; grid-template-rows: 1fr auto auto; gap: var(--s4); }
   .toolbar { grid-row: 1 / span 3; grid-column: 1; grid-template-columns: 1fr; align-content: start; }
-  .editor-song { grid-column: 2; grid-row: 3; width: min(560px, 100%); justify-self: center; }
-  .editor-stage { grid-column: 2; min-height: 72dvh; }
+  .editor-song { grid-column: 2; grid-row: 1; width: min(560px, 100%); justify-self: center; }
+  .editor-body:has(.editor-song) { grid-template-rows: auto 1fr auto; }
+  .editor-body:has(.editor-song) .editor-stage { grid-row: 2; }
+  .editor-body:has(.editor-song) .selbar { grid-row: 3; }
+  .editor-stage { grid-column: 2; }
   .selbar { grid-column: 2; }
-  .editor-page { width: min(560px, 64dvh); }
+  .editor-page { width: min(560px, calc((100dvh - 250px) * 0.75)); }
+  .editor-body:has(.editor-song) .editor-page { width: min(560px, calc((100dvh - 350px) * 0.75)); }
   .editor-top-actions .labelled { width: auto; padding: 0 12px; gap: 6px; }
   .editor-top-actions .btn-label { display: inline; font-size: 13px; }
   .sheet { border-radius: var(--radius-lg); border-bottom: var(--border); margin-bottom: var(--s5); max-width: 560px; }

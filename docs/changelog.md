@@ -84,3 +84,11 @@
 
 ## v0.6.1 (30 Nov 2026)
 - Privacy note corrected: analytics are switched off for round 1 (testing is done by watching people instead), so the app now says "no tracking"
+
+## v0.7 (1 Dec 2026)
+**Why:** people want to show a page to friends, and on desktop the song bar sat below the page so you had to scroll to find it.
+
+- Share a memory: on an entry, tap Share, pick Story 9:16 or Post 4:5, see every page as a picture, then share straight to WhatsApp or Instagram (phones) or save the images (desktop). Pictures are made in the browser, nothing is uploaded. A small "made with crinkletales" tag sits at the bottom; multi-page entries are numbered 1 / 2.
+- Dropped the title and date header from the Story picture: it repeated what the page already says and could disagree if you edited the date. The page is bigger instead.
+- Editor: the song bar moved to the top, under the top bar. On desktop the page shrinks a little so everything fits on one screen with no scrolling.
+- New library: html-to-image (approved), to turn a page into a picture.

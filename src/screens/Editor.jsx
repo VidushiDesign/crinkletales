@@ -444,6 +444,11 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
       </header>
 
       <div className="editor-body">
+        {songSrc ? (
+          <div className="editor-song embed embed-spotify" key={songSrc}>
+            <iframe src={songSrc} title="This memory’s song on Spotify" allow="autoplay; encrypted-media; clipboard-write" loading="lazy" />
+          </div>
+        ) : null}
         <div className="editor-stage">
           <div className="editor-page" ref={pageRef}>
             <Page
@@ -479,11 +484,6 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
           {hint ? <div className="editor-hint">Drag to move · double-tap words to edit</div> : null}
         </div>
 
-        {songSrc ? (
-          <div className="editor-song embed embed-spotify" key={songSrc}>
-            <iframe src={songSrc} title="This memory’s song on Spotify" allow="autoplay; encrypted-media; clipboard-write" loading="lazy" />
-          </div>
-        ) : null}
 
         <div className={`selbar ${selected ? 'is-on' : ''}`} aria-hidden={!selected}>
           {selected && TEXT_TYPES.includes(selected.type) ? (

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowLeft, Pencil, Trash2, Mail, Wand2 } from 'lucide-react';
+import { ArrowLeft, Pencil, Trash2, Mail, Wand2, Share2 } from 'lucide-react';
+import ShareSheet from '../components/ShareSheet.jsx';
 import { Press, Confirm } from '../components/ui.jsx';
 import Page, { NoteThumb } from '../components/Page.jsx';
 import MusicCassette from '../components/MusicCassette.jsx';
@@ -10,6 +11,7 @@ import { track } from '../lib/track.js';
 export default function Entry({ entry, back, go, onDelete, onUpdate, onMakePages }) {
   const [pocket, setPocket] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   if (!entry) {
     return (
@@ -77,7 +79,17 @@ export default function Entry({ entry, back, go, onDelete, onUpdate, onMakePages
             <Wand2 aria-hidden="true" /> Make a page from this
           </Press>
         )}
+        <Press size="lg" sfx="tap" onClick={() => setSharing(true)}>
+          <Share2 aria-hidden="true" /> Share
+        </Press>
       </div>
+
+      <ShareSheet
+        open={sharing}
+        onClose={() => setSharing(false)}
+        entry={entry}
+        getNodes={() => [...document.querySelectorAll('.spread .page, .note-view .note-thumb')]}
+      />
 
       {entry.pages.length ? (
       <section className={`pocket ${pocket ? 'is-open' : ''}`}>

@@ -14,3 +14,6 @@ Microsoft Clarity: session recordings, heatmaps and rage clicks. Loads only on v
 
 ## Music (`src/lib/music.js`, `src/lib/compose.js`)
 Background music starts after the first tap. Tracks are either composed live in code (`gen`, see `PIECES` in compose.js) or MP3 files in `public/music/`. The background player ducks while recording and while an entry's song plays. Entry songs are Spotify links, shown as a compact 80px Spotify bar in the editor and entry view (embeds only play on the live site). YouTube is not supported: its embed rules require a visible player of at least 200x200px. Spotify cannot autoplay, so people tap play once.
+
+## Sharing (`src/lib/share.js`, `src/components/ShareSheet.jsx`)
+Each page on the entry screen is copied into an off-screen frame (Story 540x960 or Post 540x675, dotted vanilla paper, watermark), then html-to-image turns it into a PNG at 2x (1080 wide). If the phone supports sharing files (`navigator.canShare`), the Share button opens the phone's share sheet; otherwise "Save image(s)" downloads them. Nothing leaves the device unless the person shares it.
