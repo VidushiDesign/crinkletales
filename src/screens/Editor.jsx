@@ -4,11 +4,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft, Undo2, Redo2, Volume2, VolumeX, Check, Sticker, Scissors, PenLine, ImagePlus,
-  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music, Crop,
+  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music, Crop, ChevronDown,
 } from 'lucide-react';
 import CropSheet from '../components/CropSheet.jsx';
 import { SongSheet } from '../components/MusicCassette.jsx';
-import { embedUrl, bgMusic } from '../lib/music.js';
+import { embedUrl, bgMusic, songName } from '../lib/music.js';
 import Page, { PAPER_TONES, PAPER_TEXTURES } from '../components/Page.jsx';
 import Doodle, { DOODLE_KINDS } from '../components/Doodle.jsx';
 import { Press, Sheet, Chip } from '../components/ui.jsx';
@@ -79,6 +79,23 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     if (!songSrc) return;
     bgMusic.duck();
     return () => bgMusic.unduck();
+  }, [songSrc]);
+  // thin song strip: tap to open Spotify's player under it. Once opened the
+  // player stays loaded (just folded away), so the song keeps playing.
+  const [songOpen, setSongOpen] = useState(false);
+  const [songMounted, setSongMounted] = useState(false);
+  const [songTitle, setSongTitle] = useState(null);
+  useEffect(() => {
+    setSongOpen(false);
+    setSongMounted(false);
+    setSongTitle(entry.music?.title || null);
+    if (!songSrc) return;
+    let live = true;
+    songName(entry.music).then((t) => live && t && setSongTitle(t));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [songSrc]);
 
   // ---- history ----
@@ -445,8 +462,27 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
 
       <div className="editor-body">
         {songSrc ? (
-          <div className="editor-song embed embed-spotify" key={songSrc}>
-            <iframe src={songSrc} title="This memory’s song on Spotify" allow="autoplay; encrypted-media; clipboard-write" loading="lazy" />
+          <div className={`editor-song ${songOpen ? 'is-open' : ''}`} key={songSrc}>
+            <Press
+              className="song-strip"
+              sfx="slide"
+              aria-expanded={songOpen}
+              aria-label={songOpen ? 'Hide the song player' : 'Open the song player'}
+              onClick={() => {
+                setSongMounted(true);
+                setSongOpen(!songOpen);
+              }}
+            >
+              <Music aria-hidden="true" className={songOpen ? 'is-spinning' : ''} />
+              <span className="song-strip-name" data-clarity-mask="true">{songTitle || 'this memory’s song'}</span>
+              <span className="song-strip-tag">{songOpen ? 'hide' : 'play'}</span>
+              <ChevronDown aria-hidden="true" className="song-strip-chev" />
+            </Press>
+            {songMounted ? (
+              <div className="song-drop embed embed-spotify" aria-hidden={!songOpen}>
+                <iframe src={songSrc} title="This memory’s song on Spotify" allow="autoplay; encrypted-media; clipboard-write" />
+              </div>
+            ) : null}
           </div>
         ) : null}
         <div className="editor-stage">

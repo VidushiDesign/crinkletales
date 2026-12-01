@@ -99,3 +99,10 @@
 - The sticky bottom bar on the writing screen is now solid dotted paper, with a short fade above it, so text scrolls under it instead of showing through.
 - Greyed-out buttons are a solid pale colour instead of see-through.
 - The paper texture is now one shared token (`--paper-tex`), so any sticky bar can match the background.
+
+## v0.7.2 (1 Dec 2026)
+**Why:** Vidushi's desktop check: the page chips floated alone in the middle of the top bar, and the 80px Spotify player took space from the page.
+
+- Editor top bar: p1 / p2 chips moved into the right-hand group with undo, redo, song, sounds and Done. Back stays alone on the left.
+- Song is now a thin strip (song name + "play"). Tap it and Spotify's player drops down over the canvas; tap again to fold it away. The player stays loaded while folded, so the song keeps playing. The page no longer moves or shrinks for the song.
+- The song name comes from what the person typed, or from Spotify's public oEmbed for that link; otherwise it says "this memory's song".

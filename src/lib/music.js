@@ -110,6 +110,25 @@ export function parseSongLink(raw = '') {
   return null;
 }
 
+// The song's name for the thin song strip. Uses the name the person typed,
+// otherwise asks Spotify's public oEmbed (the same link the player already
+// loads, nothing the person wrote). Falls back to null if it can't.
+const nameCache = new Map();
+export async function songName(music) {
+  if (!music) return null;
+  if (music.title) return music.title;
+  if (music.kind !== 'spotify') return null;
+  if (nameCache.has(music.url)) return nameCache.get(music.url);
+  try {
+    const r = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(music.url)}`);
+    const t = r.ok ? (await r.json()).title || null : null;
+    nameCache.set(music.url, t);
+    return t;
+  } catch {
+    return null;
+  }
+}
+
 // Only Spotify is embedded (compact, audio only). YouTube's rules require
 // its video to stay visible, so YouTube links are not played in the app.
 export function embedUrl(music) {

@@ -377,7 +377,8 @@ button.memory:active { transform: scale(0.98); }
 .editor-top-actions .btn-icon { width: 40px; min-height: 40px; }
 .editor-top-actions .btn-label { display: none; }
 .editor-top-actions .has-song { background: var(--tomato); color: var(--cream); }
-.editor-tabs { display: flex; gap: 4px; }
+.editor-top { justify-content: flex-start; }
+.editor-tabs { display: flex; gap: 4px; margin-left: auto; padding-right: var(--s1); }
 .editor-tabs button { min-width: 38px; min-height: 34px; border: var(--border); border-radius: 10px; background: var(--cream); font: 700 var(--text-xs)/1 var(--font-mono); }
 .editor-tabs button.is-active { background: var(--ink); color: var(--cream); }
 .editor-body { display: flex; flex-direction: column; gap: var(--s3); flex: 1; }
@@ -393,7 +394,19 @@ button.memory:active { transform: scale(0.98); }
 }
 .editor-page { width: min(100%, 62dvh); }
 .editor-hint { position: absolute; bottom: 10px; left: 50%; translate: -50% 0; background: var(--ink); color: var(--cream); padding: 6px 12px; border-radius: 99px; font-size: var(--text-xs); white-space: nowrap; animation: chipIn var(--dur-med) var(--ease-spring) both; }
-.editor-song { flex: none; }
+.editor-song { flex: none; position: relative; z-index: 5; }
+/* thin song strip; the Spotify player drops down over the stage, so the page never moves */
+.song-strip { width: 100%; min-height: 36px; padding: 0 var(--s3); gap: var(--s2); justify-content: flex-start; border-radius: 99px; background: var(--ink); color: var(--cream); box-shadow: 2px 2px 0 var(--tomato); font-size: var(--text-xs); position: relative; }
+.song-strip::before { content: ''; position: absolute; inset: -4px 0; } /* 44px tap area */
+.song-strip svg { width: 16px; height: 16px; flex: none; }
+.song-strip-name { flex: 1; min-width: 0; text-align: left; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song-strip-tag { font: 700 10px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mustard); }
+.song-strip-chev { transition: rotate var(--dur-med) var(--ease-out); }
+.editor-song.is-open .song-strip-chev { rotate: 180deg; }
+.is-spinning { animation: spin 2.4s linear infinite; }
+.song-drop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); opacity: 0; translate: 0 -6px; pointer-events: none; visibility: hidden; transition: opacity var(--dur-med), translate var(--dur-med) var(--ease-out), visibility 0s var(--dur-med); }
+.editor-song.is-open .song-drop { opacity: 1; translate: 0 0; pointer-events: auto; visibility: visible; transition: opacity var(--dur-med), translate var(--dur-med) var(--ease-out), visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .is-spinning { animation: none; } .song-drop { transition: none; } }
 .selbar { display: flex; gap: var(--s2); justify-content: center; align-items: center; min-height: 44px; opacity: 0; pointer-events: none; translate: 0 6px; transition: opacity var(--dur-med), translate var(--dur-med) var(--ease-out); }
 .selbar.is-on { opacity: 1; pointer-events: auto; translate: 0 0; }
 .toolbar {
@@ -776,7 +789,7 @@ button.memory:active { transform: scale(0.98); }
   .editor-stage { grid-column: 2; }
   .selbar { grid-column: 2; }
   .editor-page { width: min(560px, calc((100dvh - 250px) * 0.75)); }
-  .editor-body:has(.editor-song) .editor-page { width: min(560px, calc((100dvh - 350px) * 0.75)); }
+  .editor-body:has(.editor-song) .editor-page { width: min(560px, calc((100dvh - 300px) * 0.75)); }
   .editor-top-actions .labelled { width: auto; padding: 0 12px; gap: 6px; }
   .editor-top-actions .btn-label { display: inline; font-size: 13px; }
   .sheet { border-radius: var(--radius-lg); border-bottom: var(--border); margin-bottom: var(--s5); max-width: 560px; }
