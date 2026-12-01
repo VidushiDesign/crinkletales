@@ -459,8 +459,8 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
             {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
             <span className="btn-label">sounds</span>
           </Press>
-          <Press variant="primary" size="sm" sfx="page" onClick={() => onDone(entryRef.current)}>
-            <Check aria-hidden="true" /> Done
+          <Press variant="primary" size="sm" sfx="page" className="editor-done" aria-label="Done" onClick={() => onDone(entryRef.current)}>
+            <Check aria-hidden="true" /> <span className="done-label">Done</span>
           </Press>
         </div>
       </header>
@@ -527,7 +527,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
 
 
         <div className="editor-under">
-        <div className={`pager ${selected ? '' : 'is-on'}`} aria-hidden={!!selected}>
+        <div className={`pager ${selected ? '' : 'is-on'} ${entry.pages.length < 2 ? 'is-single' : ''}`} aria-hidden={!!selected}>
           <Press variant="icon" aria-label="Previous page" disabled={pi === 0} onClick={() => goPage(pi - 1)}>
             <ChevronLeft aria-hidden="true" />
           </Press>

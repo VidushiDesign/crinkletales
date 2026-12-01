@@ -113,3 +113,10 @@
 - Pages moved out of the top bar into a pager under the page: ‹ dots › with "1 / 2" and a "+ page" button. Swipe left or right on empty paper or the canvas to switch pages (dragging stickers still drags stickers). Pages slide in from the side.
 - When something is selected, the pager swaps places with the selection tools (Edit, Crop, front, copy, delete), so the row never stacks.
 - The editor is now exactly one screen tall: tools bar pinned to the bottom, and the page sizes itself to the space between the bars (a CSS size container), on phones and desktop.
+
+## v0.7.4 (1 Dec 2026)
+**Why:** a responsiveness sweep at 320, 375, 390, 768, 1024, 1280 and 1440 wide.
+
+- Smallest phones (under 360px): Done becomes a tick icon so the editor top bar fits.
+- Pager hides its arrows and "1 / 1" when there's only one page; just "+ page" shows.
+- Home at 1024px no longer spills sideways: desktop columns may shrink (`minmax(0, 1fr)`), and the "latest pages" shelf scrolls sideways when the window is narrow.

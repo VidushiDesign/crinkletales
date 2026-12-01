@@ -410,6 +410,14 @@ button.memory:active { transform: scale(0.98); }
 .pager-dot.is-active::after { width: 18px; background: var(--ink); }
 .pager-count { font: 700 var(--text-xs)/1 var(--font-mono); color: var(--grey); min-width: 34px; text-align: center; }
 .pager-add { margin-left: var(--s2); }
+.pager.is-single > :not(.pager-add) { display: none; }
+.pager.is-single .pager-add { margin-left: 0; }
+/* smallest phones: Done shrinks to a tick so the top bar fits */
+@media (max-width: 359px) {
+  .editor-top-actions { gap: 4px; }
+  .editor-done { width: var(--tap); padding: 0; }
+  .editor-done .done-label { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .editor-page.from-right, .editor-page.from-left { animation: none; } }
 .editor-hint { position: absolute; bottom: 10px; left: 50%; translate: -50% 0; background: var(--ink); color: var(--cream); padding: 6px 12px; border-radius: 99px; font-size: var(--text-xs); white-space: nowrap; animation: chipIn var(--dur-med) var(--ease-spring) both; }
 .editor-song { flex: none; position: relative; z-index: 5; }
@@ -746,7 +754,7 @@ button.memory:active { transform: scale(0.98); }
    ============================================================ */
 @media (min-width: 900px) {
   :root { --max-w: 980px; }
-  .app.has-nav { display: grid; grid-template-columns: 232px 1fr; }
+  .app.has-nav { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
   .app.has-nav .main { padding: var(--s5) var(--s6) var(--s6); width: 100%; }
   .nav {
     position: sticky;
@@ -772,13 +780,13 @@ button.memory:active { transform: scale(0.98); }
   .toast { left: calc(50% + 116px); }
   .home { gap: var(--s6); }
   .home-head h1 { font-size: 48px; max-width: none; }
-  .home-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: start; }
+  .home-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .home-side { gap: 20px; }
   .card-cta { padding: 28px; box-shadow: var(--shadow-lg); }
   .card-cta h2 { font-size: 32px; }
   .week-face, .week-add, .week-empty { width: 38px; height: 38px; }
   .memory-thumb { width: 72px; }
-  .shelf { display: flex; overflow: visible; gap: 28px; }
+  .shelf { display: flex; overflow-x: auto; gap: 28px; padding: var(--s3) var(--s2) var(--s4); } /* scrolls sideways when the window is narrow */
   .shelf-item { flex: 0 0 160px; }
   .shelf-item:first-child { flex-basis: 220px; }
   .now-playing { z-index: 21; left: var(--s4); right: auto; bottom: var(--s5); width: 198px; max-width: none; margin: 0; flex-wrap: wrap; border-radius: 14px; padding: 10px; gap: 8px; box-shadow: var(--shadow-md); }
