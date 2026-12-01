@@ -18,3 +18,6 @@
 - Pages are capped at 3 per entry for now.
 
 **Last updated:** 20 Nov 2026 (v0.1)
+
+## Pages and layout
+The editor fills one screen: top bar, optional song strip, the canvas, one "under" row, and the tools bar pinned at the bottom. The canvas is a size container, so the page is as big as fits (`min(100cqw, 100cqh × 0.75)`). The under row shows the pager (‹ dots ›, count, + page) or, when an item is selected, the selection tools in the same spot. Swiping horizontally on empty paper or canvas switches pages; swipes starting on an item are ignored so dragging still works.

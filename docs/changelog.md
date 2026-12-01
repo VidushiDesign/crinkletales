@@ -106,3 +106,10 @@
 - Editor top bar: p1 / p2 chips moved into the right-hand group with undo, redo, song, sounds and Done. Back stays alone on the left.
 - Song is now a thin strip (song name + "play"). Tap it and Spotify's player drops down over the canvas; tap again to fold it away. The player stays loaded while folded, so the song keeps playing. The page no longer moves or shrinks for the song.
 - The song name comes from what the person typed, or from Spotify's public oEmbed for that link; otherwise it says "this memory's song".
+
+## v0.7.3 (1 Dec 2026)
+**Why:** on Vidushi's iPhone the editor top bar ran off the screen (Done cut off) and the tools bar sat below the fold. Page chips in the top bar also wouldn't scale as pages grow.
+
+- Pages moved out of the top bar into a pager under the page: ‹ dots › with "1 / 2" and a "+ page" button. Swipe left or right on empty paper or the canvas to switch pages (dragging stickers still drags stickers). Pages slide in from the side.
+- When something is selected, the pager swaps places with the selection tools (Edit, Crop, front, copy, delete), so the row never stacks.
+- The editor is now exactly one screen tall: tools bar pinned to the bottom, and the page sizes itself to the space between the bars (a CSS size container), on phones and desktop.

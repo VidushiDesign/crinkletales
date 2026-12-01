@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft, Undo2, Redo2, Volume2, VolumeX, Check, Sticker, Scissors, PenLine, ImagePlus,
-  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music, Crop, ChevronDown,
+  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music, Crop, ChevronDown, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import CropSheet from '../components/CropSheet.jsx';
 import { SongSheet } from '../components/MusicCassette.jsx';
@@ -329,6 +329,28 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
       pages: entry.pages.map((p, i) => (i === pi ? { ...p, paper: { ...p.paper, ...patch } } : p)),
     });
   };
+  // switch pages from the pager or by swiping empty paper
+  const [slide, setSlide] = useState('');
+  const goPage = (i) => {
+    if (i < 0 || i >= entry.pages.length || i === pi) return;
+    sound.page();
+    setSlide(i > pi ? 'from-right' : 'from-left');
+    setPi(i);
+    setSel(null);
+  };
+  const swipe = useRef(null);
+  const onStageDown = (e) => {
+    if (entry.pages.length < 2 || e.target.closest('.pi, button, .sel-handle')) return;
+    swipe.current = { x: e.clientX, y: e.clientY };
+  };
+  const onStageUp = (e) => {
+    const s0 = swipe.current;
+    swipe.current = null;
+    if (!s0) return;
+    const dx = e.clientX - s0.x;
+    const dy = e.clientY - s0.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) goPage(pi + (dx < 0 ? 1 : -1));
+  };
   const addPage = () => {
     const np = {
       id: uid(),
@@ -336,6 +358,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
       items: [{ id: uid(), type: 'tape', x: 32, y: 3, w: 36, rot: 2, z: 2, props: { pattern: 'stripes', color: 0 } }],
     };
     commit({ ...entry, pages: [...entry.pages, np] });
+    setSlide('from-right');
     setPi(entry.pages.length);
     setSheet(null);
     sound.page();
@@ -408,24 +431,6 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
         <Press variant="icon" aria-label="Back to entry" onClick={() => onDone(entryRef.current)}>
           <ArrowLeft aria-hidden="true" />
         </Press>
-        <div className="editor-tabs" role="tablist" aria-label="Pages">
-          {entry.pages.map((p, i) => (
-            <button
-              key={p.id}
-              type="button"
-              role="tab"
-              aria-selected={i === pi}
-              className={i === pi ? 'is-active' : ''}
-              onClick={() => {
-                sound.page();
-                setPi(i);
-                setSel(null);
-              }}
-            >
-              p{i + 1}
-            </button>
-          ))}
-        </div>
         <div className="editor-top-actions">
           <Press variant="icon" aria-label="Undo" disabled={!past.current.length} onClick={undo}>
             <Undo2 aria-hidden="true" />
@@ -485,8 +490,8 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
             ) : null}
           </div>
         ) : null}
-        <div className="editor-stage">
-          <div className="editor-page" ref={pageRef}>
+        <div className="editor-stage" onPointerDown={onStageDown} onPointerUp={onStageUp} onPointerCancel={() => (swipe.current = null)}>
+          <div className={`editor-page ${slide}`} ref={pageRef} key={page.id}>
             <Page
               page={page}
               skin={skin}
@@ -521,6 +526,34 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
         </div>
 
 
+        <div className="editor-under">
+        <div className={`pager ${selected ? '' : 'is-on'}`} aria-hidden={!!selected}>
+          <Press variant="icon" aria-label="Previous page" disabled={pi === 0} onClick={() => goPage(pi - 1)}>
+            <ChevronLeft aria-hidden="true" />
+          </Press>
+          <div className="pager-dots" role="tablist" aria-label="Pages">
+            {entry.pages.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={i === pi}
+                aria-label={`Page ${i + 1} of ${entry.pages.length}`}
+                className={`pager-dot ${i === pi ? 'is-active' : ''}`}
+                onClick={() => goPage(i)}
+              />
+            ))}
+          </div>
+          <span className="pager-count">{pi + 1} / {entry.pages.length}</span>
+          <Press variant="icon" aria-label="Next page" disabled={pi === entry.pages.length - 1} onClick={() => goPage(pi + 1)}>
+            <ChevronRight aria-hidden="true" />
+          </Press>
+          {entry.pages.length < 3 ? (
+            <Press size="sm" sfx="page" className="pager-add" aria-label="Add a page" onClick={addPage}>
+              <Plus aria-hidden="true" /> page
+            </Press>
+          ) : null}
+        </div>
         <div className={`selbar ${selected ? 'is-on' : ''}`} aria-hidden={!selected}>
           {selected && TEXT_TYPES.includes(selected.type) ? (
             <Press size="sm" onClick={() => openEdit(selected)}>
@@ -546,6 +579,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
           <Press variant="icon" className="is-danger" aria-label="Delete" sfx={null} onClick={remove} disabled={!selected}>
             <Trash2 aria-hidden="true" />
           </Press>
+        </div>
         </div>
 
         <nav className="toolbar" aria-label="Editor tools">
