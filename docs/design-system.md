@@ -23,3 +23,6 @@
 - Contrast: ink on oat and cream on cobalt both pass WCAG AA.
 - Tap targets 44px or bigger. Focus ring: 3px cobalt.
 - Icon buttons have labels. Text sizes don't get auto-inflated on phones (`text-size-adjust`).
+
+## Tooltips
+Any element with `data-tip="…"` gets a hover tooltip (ink pill, 12px Instrument Sans, 300ms delay, mouse only via `@media (hover: hover) and (pointer: fine)`). `<Press variant="icon">` sets it from `aria-label` automatically; pass `tip="…"` to customise, `tip={false}` to turn it off, `tipPos="up"` to open upwards.

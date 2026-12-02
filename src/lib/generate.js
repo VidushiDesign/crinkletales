@@ -88,6 +88,17 @@ export const PROMPTS = [
 const has = (text, word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text);
 const cap = (s) => s.replace(/\b\w/g, (m) => m.toUpperCase());
 
+// People paste text from notes apps or AI chats: drop markdown marks
+// (**bold**, __bold__, # headings, leading bullets) so they don't land on the page.
+export function plainText(text = '') {
+  return text
+    .replace(/(\*\*|__)(.+?)\1/g, '$2')
+    .replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$|[.,!?])/g, '$1$2')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*•]\s+/gm, '')
+    .replace(/\*{2,}/g, '');
+}
+
 export function splitSentences(text) {
   return (text.replace(/\s+/g, ' ').match(/[^.!?\n]+[.!?]*/g) || [])
     .map((s) => s.trim())
@@ -221,6 +232,7 @@ const PAPER = {
 
 // For rough days: keep only the words, no page.
 export function makeNoteEntry(text, { mode = 'type', style = 'pop' } = {}) {
+  text = plainText(text);
   const d = detect(text);
   const now = Date.now();
   return {
@@ -249,6 +261,7 @@ export function pagesForNote(note) {
 }
 
 export function generateEntry(text, { mode = 'type', style = 'pop' } = {}) {
+  text = plainText(text);
   const d = detect(text);
   const now = Date.now();
   const twoPages = d.sentences.length > 4 || d.words > 70;

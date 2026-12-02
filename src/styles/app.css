@@ -420,9 +420,10 @@ button.memory:active { transform: scale(0.98); }
 }
 @media (prefers-reduced-motion: reduce) { .editor-page.from-right, .editor-page.from-left { animation: none; } }
 .editor-hint { position: absolute; bottom: 10px; left: 50%; translate: -50% 0; background: var(--ink); color: var(--cream); padding: 6px 12px; border-radius: 99px; font-size: var(--text-xs); white-space: nowrap; animation: chipIn var(--dur-med) var(--ease-spring) both; }
-.editor-song { flex: none; position: relative; z-index: 5; }
+.editor-top { flex-wrap: wrap; row-gap: var(--s2); }
+.editor-song { position: relative; z-index: 5; order: 3; flex: 1 0 100%; } /* phones: own row under the buttons */
 /* thin song strip; the Spotify player drops down over the stage, so the page never moves */
-.song-strip { width: 100%; min-height: 36px; padding: 0 var(--s3); gap: var(--s2); justify-content: flex-start; border-radius: 99px; background: var(--ink); color: var(--cream); box-shadow: 2px 2px 0 var(--tomato); font-size: var(--text-xs); position: relative; }
+.song-strip { width: 100%; min-height: 40px; padding: 0 var(--s3); gap: var(--s2); justify-content: flex-start; border-radius: 99px; background: var(--ink); color: var(--cream); box-shadow: 2px 2px 0 var(--tomato); font-size: var(--text-xs); position: relative; }
 .song-strip::before { content: ''; position: absolute; inset: -4px 0; } /* 44px tap area */
 .song-strip svg { width: 16px; height: 16px; flex: none; }
 .song-strip-name { flex: 1; min-width: 0; text-align: left; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -809,10 +810,8 @@ button.memory:active { transform: scale(0.98); }
   .editor { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: var(--s4) var(--s5); }
   .editor-body { display: grid; grid-template-columns: 88px 1fr; grid-template-rows: minmax(0, 1fr) auto auto; gap: var(--s3); }
   .toolbar { grid-row: 1 / span 3; grid-column: 1; grid-template-columns: 1fr; align-content: start; }
-  .editor-song { grid-column: 2; grid-row: 1; width: min(560px, 100%); justify-self: center; }
-  .editor-body:has(.editor-song) { grid-template-rows: auto minmax(0, 1fr) auto; }
-  .editor-body:has(.editor-song) .editor-stage { grid-row: 2; }
-  .editor-body:has(.editor-song) .editor-under { grid-row: 3; }
+  .editor-top { flex-wrap: nowrap; }
+  .editor-song { order: 0; flex: 0 1 520px; margin-inline: auto; min-width: 0; } /* desktop: in line with the buttons */
   .editor-stage { grid-column: 2; }
   .editor-under { grid-column: 2; }
   .editor-page { width: min(560px, 100cqw - 32px, (100cqh - 48px) * 0.75); }
@@ -827,4 +826,26 @@ button.memory:active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .typed { animation-delay: 0ms !important; }
+}
+
+/* hover tooltips (mouse only): any element with data-tip */
+@media (hover: hover) and (pointer: fine) {
+  [data-tip] { position: relative; }
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute; z-index: 60; top: calc(100% + 8px); left: 50%; translate: -50% 4px;
+    padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--cream);
+    font: 600 12px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity var(--dur-fast), translate var(--dur-fast);
+  }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; translate: -50% 0; transition-delay: 300ms; }
+  [data-tip-pos='up']::after, .editor-under [data-tip]::after, .toolbar [data-tip]::after { top: auto; bottom: calc(100% + 8px); translate: -50% -4px; }
+  .editor-top-actions > :last-child[data-tip]::after { left: auto; right: 0; translate: 0 4px; }
+  .editor-top-actions > :last-child[data-tip]:hover::after { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { [data-tip]::after { transition: none; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  /* desktop tools rail: tips open to the right */
+  .toolbar [data-tip]::after { top: 50%; bottom: auto; left: calc(100% + 12px); translate: 4px -50%; }
+  .toolbar [data-tip]:hover::after, .toolbar [data-tip]:focus-visible::after { translate: 0 -50%; }
 }

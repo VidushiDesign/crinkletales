@@ -14,11 +14,16 @@ export function Press({
   className = '',
   onClick,
   children,
+  tip, // hover tooltip text; icon buttons use their aria-label. tip={false} turns it off
+  tipPos, // 'up' | 'right' (default: below)
   ...rest
 }) {
+  const t = tip === false ? undefined : tip ?? (variant === 'icon' ? rest['aria-label'] : undefined);
   return (
     <Tag
       type={Tag === 'button' ? 'button' : undefined}
+      data-tip={t}
+      data-tip-pos={tipPos}
       className={`btn btn-${variant} btn-${size} ${className}`}
       onPointerDown={() => sfx && sound[sfx]?.()}
       onClick={onClick}

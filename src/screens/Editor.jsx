@@ -406,12 +406,12 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   });
 
   const tools = [
-    { id: 'stick', label: 'Stick', Icon: Sticker },
-    { id: 'tape', label: 'Tape', Icon: Scissors },
-    { id: 'write', label: 'Write', Icon: PenLine },
-    { id: 'photo', label: 'Photo', Icon: ImagePlus },
-    { id: 'paper', label: 'Paper', Icon: StickyNote },
-    { id: 'style', label: 'Style', Icon: Palette },
+    { id: 'stick', label: 'Stick', tip: 'Add a sticker', Icon: Sticker },
+    { id: 'tape', label: 'Tape', tip: 'Add washi tape', Icon: Scissors },
+    { id: 'write', label: 'Write', tip: 'Add a note or label', Icon: PenLine },
+    { id: 'photo', label: 'Photo', tip: 'Add a photo', Icon: ImagePlus },
+    { id: 'paper', label: 'Paper', tip: 'Change the paper', Icon: StickyNote },
+    { id: 'style', label: 'Style', tip: 'Pop or Japandi look', Icon: Palette },
   ];
   const onTool = (id) => {
     sound.tap();
@@ -431,41 +431,6 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
         <Press variant="icon" aria-label="Back to entry" onClick={() => onDone(entryRef.current)}>
           <ArrowLeft aria-hidden="true" />
         </Press>
-        <div className="editor-top-actions">
-          <Press variant="icon" aria-label="Undo" disabled={!past.current.length} onClick={undo}>
-            <Undo2 aria-hidden="true" />
-          </Press>
-          <Press variant="icon" aria-label="Redo" disabled={!future.current.length} onClick={redo}>
-            <Redo2 aria-hidden="true" />
-          </Press>
-          <Press
-            variant="icon"
-            className={`labelled ${entry.music ? 'has-song' : ''}`}
-            aria-label={entry.music ? 'Change this memory’s song' : 'Add a song to this memory'}
-            title={entry.music ? 'Change song' : 'Add a song'}
-            onClick={() => setSheet('song')}
-          >
-            <Music aria-hidden="true" />
-            <span className="btn-label">{entry.music ? 'song added' : 'song'}</span>
-          </Press>
-          <Press
-            variant="icon"
-            className="labelled"
-            aria-label={soundOn ? 'Mute crinkle sounds' : 'Turn crinkle sounds on'}
-            title={soundOn ? 'Mute crinkle sounds' : 'Turn crinkle sounds on'}
-            aria-pressed={soundOn}
-            onClick={() => setSoundOn(!soundOn)}
-          >
-            {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-            <span className="btn-label">sounds</span>
-          </Press>
-          <Press variant="primary" size="sm" sfx="page" className="editor-done" aria-label="Done" onClick={() => onDone(entryRef.current)}>
-            <Check aria-hidden="true" /> <span className="done-label">Done</span>
-          </Press>
-        </div>
-      </header>
-
-      <div className="editor-body">
         {songSrc ? (
           <div className={`editor-song ${songOpen ? 'is-open' : ''}`} key={songSrc}>
             <Press
@@ -473,6 +438,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
               sfx="slide"
               aria-expanded={songOpen}
               aria-label={songOpen ? 'Hide the song player' : 'Open the song player'}
+              tip={songOpen ? 'Hide player' : 'Open the Spotify player'}
               onClick={() => {
                 setSongMounted(true);
                 setSongOpen(!songOpen);
@@ -490,6 +456,41 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
             ) : null}
           </div>
         ) : null}
+        <div className="editor-top-actions">
+          <Press variant="icon" aria-label="Undo" disabled={!past.current.length} onClick={undo}>
+            <Undo2 aria-hidden="true" />
+          </Press>
+          <Press variant="icon" aria-label="Redo" disabled={!future.current.length} onClick={redo}>
+            <Redo2 aria-hidden="true" />
+          </Press>
+          <Press
+            variant="icon"
+            className={`labelled ${entry.music ? 'has-song' : ''}`}
+            aria-label={entry.music ? 'Change this memory’s song' : 'Add a song to this memory'}
+            tip={entry.music ? 'Change song' : 'Add a song'}
+            onClick={() => setSheet('song')}
+          >
+            <Music aria-hidden="true" />
+            <span className="btn-label">{entry.music ? 'song added' : 'song'}</span>
+          </Press>
+          <Press
+            variant="icon"
+            className="labelled"
+            aria-label={soundOn ? 'Mute crinkle sounds' : 'Turn crinkle sounds on'}
+            tip={soundOn ? 'Mute paper sounds' : 'Turn paper sounds on'}
+            aria-pressed={soundOn}
+            onClick={() => setSoundOn(!soundOn)}
+          >
+            {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+            <span className="btn-label">sounds</span>
+          </Press>
+          <Press variant="primary" size="sm" sfx="page" className="editor-done" aria-label="Done" tip="Save and see your page" onClick={() => onDone(entryRef.current)}>
+            <Check aria-hidden="true" /> <span className="done-label">Done</span>
+          </Press>
+        </div>
+      </header>
+
+      <div className="editor-body">
         <div className="editor-stage" onPointerDown={onStageDown} onPointerUp={onStageUp} onPointerCancel={() => (swipe.current = null)}>
           <div className={`editor-page ${slide}`} ref={pageRef} key={page.id}>
             <Page
@@ -583,10 +584,11 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
         </div>
 
         <nav className="toolbar" aria-label="Editor tools">
-          {tools.map(({ id, label, Icon }) => (
+          {tools.map(({ id, label, tip, Icon }) => (
             <button
               key={id}
               type="button"
+              data-tip={tip}
               className={`tool ${sheet === id ? 'is-active' : ''}`}
               onClick={() => onTool(id)}
             >

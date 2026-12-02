@@ -120,3 +120,10 @@
 - Smallest phones (under 360px): Done becomes a tick icon so the editor top bar fits.
 - Pager hides its arrows and "1 / 1" when there's only one page; just "+ page" shows.
 - Home at 1024px no longer spills sideways: desktop columns may shrink (`minmax(0, 1fr)`), and the "latest pages" shelf scrolls sideways when the window is narrow.
+
+## v0.7.5 (2 Dec 2026)
+**Why:** Vidushi's desktop check: the song strip sat on its own row instead of lining up with the top bar, icon buttons had no hover hints, and pasted text kept its markdown stars (**Monday, 30th November**).
+
+- Song strip now lives in the top bar on desktop and laptop, between Back and the actions, same height as the buttons. On phones it keeps its own row under the buttons.
+- Hover tooltips (mouse only, after a short pause): every icon button shows its name automatically (from its accessible label), and the top bar, song strip and tools rail have short hints ("Add washi tape", "Save and see your page"). Done's tip stays inside the screen; the rail's tips open to the right.
+- New pages strip markdown marks from what you write or paste: **bold**, *italic*, # headings and bullet dashes. Pages already made keep their text.
