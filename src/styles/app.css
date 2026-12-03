@@ -40,8 +40,9 @@ svg { flex: none; }
    so scrolling stops at the end of the content and the nav is a real bar at the bottom
    (iPhone Safari leaves fixed bars stranded when a page suddenly gets shorter). */
 @media (max-width: 899px) {
+  html:has(.app.has-nav), body:has(.app.has-nav) { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .app.has-nav { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-  .app.has-nav .main { order: 1; flex: 1; min-height: 0; width: 100%; max-width: none; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: var(--s4); }
+  .app.has-nav .main { order: 1; flex: 1; min-height: 0; width: 100%; max-width: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: var(--s4); }
   .app.has-nav .main > * { max-width: var(--max-w); margin-inline: auto; }
   .app.has-nav .nav { order: 2; position: relative; flex: none; left: auto; right: auto; bottom: auto; width: calc(100% - 2 * var(--s3)); margin: 0 auto calc(var(--s3) + env(safe-area-inset-bottom)); }
 }
@@ -447,7 +448,7 @@ button.memory:active { transform: scale(0.98); }
 .toolbar {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
   padding: 6px;
   background: var(--cream);
@@ -485,7 +486,7 @@ button.memory:active { transform: scale(0.98); }
 .paper-swatch.is-active { border-color: var(--ink); background: var(--butter); }
 .tone { width: 44px; height: 44px; border-radius: 50%; border: var(--border); }
 .tone.is-active { box-shadow: 0 0 0 3px var(--oat), 0 0 0 5px var(--cobalt); }
-.style-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.style-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); }
 .style-card { display: flex; flex-direction: column; gap: 6px; padding: var(--s2); border: 2px solid transparent; border-radius: var(--radius-md); background: none; text-align: left; }
 .style-card > strong { font-family: var(--font-display); }
 .style-card > span { font-size: var(--text-sm); color: var(--grey); }
@@ -542,8 +543,8 @@ button.memory:active { transform: scale(0.98); }
 .cover-label strong { display: block; font: 800 var(--text-lg)/1.1 var(--font-display); }
 .cover-strap { position: absolute; right: 18px; top: 0; bottom: 0; width: 20px; background: var(--tomato); border-left: var(--border); border-right: var(--border); }
 .filters { margin-top: calc(-1 * var(--s2)); }
-.entry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s5) var(--s4); }
-.entry-card { padding: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; gap: var(--s2); animation: chipIn var(--dur-med) var(--ease-spring) both; animation-delay: calc(var(--i) * var(--stagger)); transition: transform var(--dur-fast) var(--ease-out); }
+.entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s4); }
+.entry-card { min-width: 0; padding: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; gap: var(--s2); animation: chipIn var(--dur-med) var(--ease-spring) both; animation-delay: calc(var(--i) * var(--stagger)); transition: transform var(--dur-fast) var(--ease-out); }
 .entry-card:active { transform: scale(0.97); }
 .entry-thumb { position: relative; }
 .entry-pages { position: absolute; right: 6px; bottom: 6px; background: var(--ink); color: var(--cream); font: 700 10px/1 var(--font-mono); padding: 4px 6px; border-radius: 6px; }
@@ -610,9 +611,9 @@ button.memory:active { transform: scale(0.98); }
 }
 .pocket.is-open .pocket-card { max-height: 1600px; padding-block: var(--s4); }
 .pocket-text { font: 400 var(--text-lg)/1.5 var(--font-hand); white-space: pre-wrap; margin: var(--s2) 0 var(--s3); }
-.pocket-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--s3); margin: 0; font-size: var(--text-sm); }
+.pocket-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px var(--s3); margin: 0; font-size: var(--text-sm); }
 .pocket-meta dt { font: 700 var(--text-xs)/1.6 var(--font-mono); text-transform: uppercase; color: var(--grey); }
-.pocket-meta dd { margin: 0; }
+.pocket-meta dd { margin: 0; overflow-wrap: anywhere; }
 .pocket-front {
   position: relative;
   z-index: 1;
@@ -637,7 +638,7 @@ button.memory:active { transform: scale(0.98); }
 .insight-top { display: flex; gap: var(--s3); align-items: flex-start; }
 .insight-face { width: 56px; height: 56px; flex: none; }
 .insight-top h2 { font: 600 var(--text-lg)/1.35 var(--font-hand); letter-spacing: 0; }
-.insight-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.insight-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
 .insight-stats div { background: var(--cream); border: var(--border); border-radius: var(--radius-md); padding: var(--s3); display: flex; flex-direction: column; gap: 2px; }
 .insight-stats strong { font: 800 var(--text-lg)/1.1 var(--font-display); overflow-wrap: anywhere; }
 .insight-stats span { font-size: var(--text-xs); color: var(--grey); }
@@ -649,7 +650,7 @@ button.memory:active { transform: scale(0.98); }
 .tb-feelings { background: #ffd5c8; }
 .soon-label { margin-bottom: calc(-1 * var(--s3)); }
 .soon-grid { display: grid; grid-template-columns: 1fr; gap: var(--s3); }
-.soon { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s3); align-items: center; align-content: center; padding: var(--s3) var(--s4); border: 2px dashed var(--ink); border-radius: var(--radius-md); opacity: 0.72; }
+.soon { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--s3); align-items: center; align-content: center; padding: var(--s3) var(--s4); border: 2px dashed var(--ink); border-radius: var(--radius-md); opacity: 0.72; }
 .soon svg { grid-row: span 2; width: 24px; height: 24px; }
 .soon span { font-size: var(--text-sm); color: var(--grey); }
 
@@ -803,14 +804,14 @@ button.memory:active { transform: scale(0.98); }
   .now-playing .np-reels { flex: 1; }
   .app.has-player .main { padding-bottom: var(--s6); }
   .app.has-player .nav { padding-bottom: 200px; }
-  .entry-grid { grid-template-columns: repeat(4, 1fr); }
+  .entry-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .spread { overflow: visible; margin: 0; padding: 0; justify-content: center; }
   .spread-page { flex: 0 1 44%; }
   .spread-page:only-child { flex-basis: 50%; }
   .entry-actions, .pocket { width: min(100%, 520px); margin: 0 auto; }
   .entry-tags { justify-content: center; }
   .insights { max-width: 820px; }
-  .insights .soon-grid { grid-template-columns: repeat(3, 1fr); }
+  .insights .soon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .you { max-width: 620px; }
   .capture, .editor { max-width: 1200px; margin: 0 auto; }
   .main:has(.capture), .main:has(.editor), .main:has(.generating) { max-width: none; }

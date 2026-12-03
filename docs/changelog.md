@@ -139,3 +139,9 @@
 - Phones and tablets: the app is now exactly one screen tall. Only the content area scrolls, so scrolling stops where the content ends, and the nav is a real bar at the bottom instead of floating over the page. (iPhone Safari strands floating bars when a page suddenly gets shorter.) Desktop unchanged.
 - Switching screens resets the content scroll to the top.
 - The corner music button is hidden on the You screen, which has its own music switch (the button covered it).
+
+## v0.7.8 (3 Dec 2026)
+**Why:** on Vidushi's iPhone, a journal card with a long title pushed its column past the screen, so the whole journal could be dragged sideways.
+
+- Every grid column can now shrink (`minmax(0, 1fr)` instead of `1fr`): journal cards, insight stats, style picker, sticker grid, coming-soon cards and the story details. Long titles end with "…" instead of widening the page.
+- Safety net on phones: the content area never scrolls sideways and the page doesn't rubber-band. Rows that are meant to swipe sideways (like "Latest pages") still swipe.

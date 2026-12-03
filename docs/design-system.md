@@ -26,3 +26,6 @@
 
 ## Tooltips
 Any element with `data-tip="…"` gets a hover tooltip (ink pill, 12px Instrument Sans, 300ms delay, mouse only via `@media (hover: hover) and (pointer: fine)`). `<Press variant="icon">` sets it from `aria-label` automatically; pass `tip="…"` to customise, `tip={false}` to turn it off, `tipPos="up"` to open upwards.
+
+## Grid rule
+Always write grid columns as `minmax(0, 1fr)`, never plain `1fr`. Plain `1fr` lets a long word or title stretch the column past the screen.
