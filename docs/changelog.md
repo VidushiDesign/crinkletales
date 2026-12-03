@@ -132,3 +132,10 @@
 **Why:** the song strip floated slightly off the editing area's left edge (Vidushi: "a little off grid").
 
 - Desktop top bar now uses the same columns as the editor below it (88px rail column, then the canvas). Back lines up with the tools rail, the song strip starts exactly at the canvas's left edge, and Done ends at the canvas's right edge. Checked at 1024, 1440 and 1920 wide.
+
+## v0.7.7 (3 Dec 2026)
+**Why:** on Vidushi's iPhone, after folding the full story back in, the page kept scrolling into empty space and the bottom nav floated mid-screen.
+
+- Phones and tablets: the app is now exactly one screen tall. Only the content area scrolls, so scrolling stops where the content ends, and the nav is a real bar at the bottom instead of floating over the page. (iPhone Safari strands floating bars when a page suddenly gets shorter.) Desktop unchanged.
+- Switching screens resets the content scroll to the top.
+- The corner music button is hidden on the You screen, which has its own music switch (the button covered it).

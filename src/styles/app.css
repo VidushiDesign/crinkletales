@@ -36,7 +36,15 @@ svg { flex: none; }
 /* ---- layout ---- */
 .app { min-height: 100dvh; }
 .main { max-width: var(--max-w); margin: 0 auto; }
-.app.has-nav .main { padding-bottom: calc(var(--nav-h) + var(--s5) + env(safe-area-inset-bottom)); }
+/* phones and tablets: the app is exactly one screen tall. Only the content scrolls,
+   so scrolling stops at the end of the content and the nav is a real bar at the bottom
+   (iPhone Safari leaves fixed bars stranded when a page suddenly gets shorter). */
+@media (max-width: 899px) {
+  .app.has-nav { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .app.has-nav .main { order: 1; flex: 1; min-height: 0; width: 100%; max-width: none; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: var(--s4); }
+  .app.has-nav .main > * { max-width: var(--max-w); margin-inline: auto; }
+  .app.has-nav .nav { order: 2; position: relative; flex: none; left: auto; right: auto; bottom: auto; width: calc(100% - 2 * var(--s3)); margin: 0 auto calc(var(--s3) + env(safe-area-inset-bottom)); }
+}
 .screen { padding: var(--s4); display: flex; flex-direction: column; gap: var(--s5); animation: screenIn var(--dur-med) var(--ease-out) backwards; }
 @keyframes screenIn { from { opacity: 0; translate: 0 8px; } }
 
@@ -851,3 +859,4 @@ button.memory:active { transform: scale(0.98); }
   .toolbar [data-tip]::after { top: 50%; bottom: auto; left: calc(100% + 12px); translate: 4px -50%; }
   .toolbar [data-tip]:hover::after, .toolbar [data-tip]:focus-visible::after { translate: 0 -50%; }
 }
+.route-you .np-mini { display: none; } /* You has its own music switch; the corner button covered it */

@@ -17,3 +17,6 @@ Background music starts after the first tap. Tracks are either composed live in 
 
 ## Sharing (`src/lib/share.js`, `src/components/ShareSheet.jsx`)
 Each page on the entry screen is copied into an off-screen frame (Story 540x960 or Post 540x675, dotted vanilla paper, watermark), then html-to-image turns it into a PNG at 2x (1080 wide). If the phone supports sharing files (`navigator.canShare`), the Share button opens the phone's share sheet; otherwise "Save image(s)" downloads them. Nothing leaves the device unless the person shares it.
+
+## Scrolling on phones
+Below 900px wide, `.app.has-nav` is `100dvh` tall and `.main` is the only scrolling area (`overflow-y: auto; overscroll-behavior: contain`), with the nav as a normal bar after it. Don't use `window.scrollY` for app screens on phones; scroll `.main` instead.

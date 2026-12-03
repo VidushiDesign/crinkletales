@@ -40,6 +40,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.querySelector('.main')?.scrollTo(0, 0); // phones scroll inside .main
     track('screen_' + route.name);
   }, [route.name]);
 
