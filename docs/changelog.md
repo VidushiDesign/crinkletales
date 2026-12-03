@@ -127,3 +127,8 @@
 - Song strip now lives in the top bar on desktop and laptop, between Back and the actions, same height as the buttons. On phones it keeps its own row under the buttons.
 - Hover tooltips (mouse only, after a short pause): every icon button shows its name automatically (from its accessible label), and the top bar, song strip and tools rail have short hints ("Add washi tape", "Save and see your page"). Done's tip stays inside the screen; the rail's tips open to the right.
 - New pages strip markdown marks from what you write or paste: **bold**, *italic*, # headings and bullet dashes. Pages already made keep their text.
+
+## v0.7.6 (3 Dec 2026)
+**Why:** the song strip floated slightly off the editing area's left edge (Vidushi: "a little off grid").
+
+- Desktop top bar now uses the same columns as the editor below it (88px rail column, then the canvas). Back lines up with the tools rail, the song strip starts exactly at the canvas's left edge, and Done ends at the canvas's right edge. Checked at 1024, 1440 and 1920 wide.
