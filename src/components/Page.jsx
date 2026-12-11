@@ -4,13 +4,14 @@
 
 import { Camera } from 'lucide-react';
 import Doodle, { MoodFace } from './Doodle.jsx';
+import Scene from './Scene.jsx';
 import { MOOD_LABEL } from '../lib/generate.js';
 
 export const PAPER_TONES = {
   pop: ['#FFFDF7', '#E8D2AE', '#FBE7A6', '#CFE0FF', '#C8DDB0'],
   japandi: ['#F7F3EC', '#EDE6DA', '#E3D5C1', '#DCE0D3', '#E9DCD3'],
 };
-export const PAPER_TEXTURES = ['plain', 'grid', 'lined', 'dots'];
+export const PAPER_TEXTURES = ['plain', 'grid', 'lined', 'dots', 'graph', 'notebook', 'kraft', 'receipt', 'airmail'];
 const TAPE = {
   pop: ['#F5C431', '#FF5B37', '#8FA8FF', '#C8DDB0', '#FBE7A6'],
   japandi: ['#C9BBA6', '#C9A27E', '#A9B596', '#DCD2C3', '#8E99AD'],
@@ -21,6 +22,10 @@ function tapeBg(pattern, color) {
     return `repeating-linear-gradient(45deg, ${color} 0 6px, rgba(255,255,255,.55) 6px 10px)`;
   if (pattern === 'dots')
     return `radial-gradient(rgba(255,255,255,.7) 22%, transparent 24%) 0 0/10px 10px, ${color}`;
+  if (pattern === 'check')
+    return `linear-gradient(90deg, rgba(255,255,255,.45) 50%, transparent 50%) 0 0/12px 12px, linear-gradient(rgba(255,255,255,.45) 50%, transparent 50%) 0 0/12px 12px, ${color}`;
+  if (pattern === 'pin')
+    return `repeating-linear-gradient(90deg, ${color} 0 5px, rgba(27,26,23,.28) 5px 6px)`;
   if (pattern === 'grid')
     return `linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px) 0 0/8px 8px, linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px) 0 0/8px 8px, ${color}`;
   return color;
@@ -59,6 +64,15 @@ function ItemBody({ it, skin, onPhoto }) {
         <div className="pi-photo">
           {p.src ? (
             <PhotoView src={p.src} crop={p.crop} shape={p.shape} />
+          ) : p.art ? (
+            <div className="pi-photo-art" style={{ aspectRatio: PHOTO_SHAPES[p.shape] || PHOTO_SHAPES.tall }}>
+              <Scene kind={p.art} skin={skin} />
+              {onPhoto ? (
+                <button type="button" className="pi-photo-swap" onClick={onPhoto} onPointerDown={(e) => e.stopPropagation()}>
+                  <Camera aria-hidden="true" /> your photo
+                </button>
+              ) : null}
+            </div>
           ) : (
             onPhoto ? (
               <button type="button" className="pi-photo-empty" onClick={onPhoto} style={{ aspectRatio: PHOTO_SHAPES[p.shape] || PHOTO_SHAPES.tall }}>

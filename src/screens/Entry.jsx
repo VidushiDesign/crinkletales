@@ -7,8 +7,11 @@ import MusicCassette from '../components/MusicCassette.jsx';
 import { dateLabel, MOOD_LABEL } from '../lib/generate.js';
 import { sound } from '../lib/sound.js';
 import { track } from '../lib/track.js';
+import { useSettle } from '../lib/settle.js';
 
 export default function Entry({ entry, back, go, onDelete, onUpdate, onMakePages }) {
+  // new pages: measure with real fonts and untangle once
+  useSettle(entry, onUpdate, (i) => document.querySelectorAll('.spread .page')[i]);
   const [pocket, setPocket] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [sharing, setSharing] = useState(false);

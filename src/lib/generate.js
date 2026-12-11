@@ -7,6 +7,9 @@
 // Positions are percentages of the page, so pages scale to any screen.
 
 import { uid } from './storage.js';
+import { pickHighlights, keywordsFor, trimFiller, shorten } from './highlights.js';
+import { scenesFor } from './art.js';
+import { makeRng, chooseLayout, arrange, randomPaper, decorKinds, TAPE_PATTERNS } from './remix.js';
 
 const PLACES = [
   'goa', 'delhi', 'new delhi', 'mumbai', 'bombay', 'jaipur', 'udaipur', 'manali', 'shimla', 'rishikesh',
@@ -21,7 +24,8 @@ const PLACES = [
 const TRAVEL_WORDS = [
   'trip', 'travel', 'travelled', 'traveled', 'flight', 'flew', 'airport', 'train', 'station', 'beach', 'hotel',
   'hostel', 'vacation', 'holiday', 'road trip', 'mountains', 'trek', 'hike', 'visited', 'explored', 'sightseeing',
-  'passport', 'boarding', 'cab to', 'drove to', 'ferry', 'sunset point',
+  'passport', 'boarding', 'cab to', 'drove to', 'ferry', 'sunset point', 'palace', 'fort', 'museum', 'temple',
+  'sightseeing', 'tourist', 'packed', 'check-in', 'checked in',
 ];
 
 const FEEL_WORDS = [
@@ -39,7 +43,7 @@ export const MOODS = {
   loved: ['loved', 'love', 'hug', 'cared', 'special'],
   tired: ['tired', 'exhausted', 'sleepy', 'drained', 'long day', 'burnt out'],
   anxious: ['anxious', 'nervous', 'worried', 'stressed', 'overwhelmed', 'panic', 'scared'],
-  sad: ['sad', 'cried', 'lonely', 'upset', 'hurt', 'miss', 'missed', 'heavy', 'low', 'down', 'rough', 'bad day', 'awful'],
+  sad: ['sad', 'cried', 'lonely', 'upset', 'hurt', 'miss', 'missed', 'low', 'down', 'rough', 'bad day', 'awful'],
 };
 
 export const MOOD_LABEL = {
@@ -187,8 +191,16 @@ export function chipsFor(d) {
 function makeTitle(d) {
   if (d.theme === 'travel' && d.route) return `${d.route.from} to ${d.route.to}`;
   if (d.theme === 'travel' && d.places[0]) return d.places[0];
-  const first = (d.sentences[0] || 'today').replace(/^(so|today|okay|ok|well|um|and)[, ]+/i, '').replace(/^i\s/i, 'I ');
-  const words = first.replace(/[.!?]+$/, '').split(' ').slice(0, 5).join(' ');
+  // skip sentences that are only a date ("Friday, 20th November.")
+  const DATEY = /^(mon|tues|wednes|thurs|fri|satur|sun)day\b|^\d{1,2}(st|nd|rd|th)?\s+\w+$|^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d/i;
+  const firstReal = d.sentences.find((s) => !(DATEY.test(s.trim()) && s.split(/\s+/).length <= 5)) || d.sentences[0];
+  const first = (firstReal || 'today').replace(/^(so|today|okay|ok|well|um|and)[, ]+/i, '').replace(/^i\s/i, 'I ');
+  // up to 5 words, never ending on a dangling little word ("...Mom after", "...was a")
+  const DANGLING = /^(a|an|the|and|or|but|to|of|at|in|on|for|with|after|before|was|were|is|am|are|my|our|so|that|this|then|we|i|it|like|about|from|by)$/i;
+  const ws = first.replace(/[.!?,;:]+$/, '').split(' ').slice(0, 5);
+  while (ws.length > 2 && DANGLING.test(ws[ws.length - 1].replace(/[,;:]$/, ''))) ws.pop();
+  let words = ws.join(' ').replace(/[,;:]$/, '');
+  words = words.charAt(0).toUpperCase() + words.slice(1);
   return words.length > 30 ? words.slice(0, 28).trim() + '…' : words;
 }
 
@@ -211,14 +223,14 @@ export function dateLabel(ts) {
   return `${day} · ${date}`;
 }
 
-function doodlesFor(d) {
+export function doodlesFor(d) {
   const list = [];
   d.foods.forEach((f) => list.push(f.kind === 'drink' ? 'cup' : f.kind === 'sweet' ? 'cake' : 'bowl'));
   if (d.weather) list.push(d.weather);
-  if (d.theme === 'travel') list.push('plane', 'leaf');
+  if (d.theme === 'travel') list.push('plane', 'stamp', 'camera');
+  if (d.song) list.push('note');
   if (['happy', 'loved', 'grateful'].includes(d.mood)) list.push('heart');
   if (['calm', 'tired'].includes(d.mood)) list.push('moon');
-  list.push('star', 'flower', 'burst', 'arrow');
   return [...new Set(list)];
 }
 
@@ -260,77 +272,69 @@ export function pagesForNote(note) {
   return { ...note, kind: 'page', pages: fresh.pages, title: fresh.title, updatedAt: Date.now() };
 }
 
-export function generateEntry(text, { mode = 'type', style = 'pop' } = {}) {
+export function generateEntry(text, { mode = 'type', style = 'pop', seed } = {}) {
   text = plainText(text);
   const d = detect(text);
   const now = Date.now();
-  const twoPages = d.sentences.length > 4 || d.words > 70;
-  const doodles = doodlesFor(d);
+  const rng = makeRng(seed ?? now);
   const title = makeTitle(d);
+  const scenes = scenesFor(d.text, d.theme);
+  const long = d.words > 45;
+  const highlights = long ? pickHighlights(d, d.words > 140 ? 5 : 3) : [];
+  const twoPages = d.words > 140 && highlights.length > 3;
+  const doodles = doodlesFor(d);
+  const keywords = keywordsFor(d, 3);
+
+  const it = (type, props, w = 30, z = 3) => ({ id: uid(), type, x: 0, y: 0, w, rot: 0, z, props });
+  const tapeOn = (target, side = 'top') => ({
+    id: uid(), type: 'tape', x: 0, y: 0, w: rng.range(20, 28), rot: 0, z: 6,
+    props: { pattern: rng.pick(TAPE_PATTERNS), color: rng.int(0, 4), on: target.id, side },
+  });
+  const people = [...d.people];
 
   // ---- Page 1 ----
+  const hasTicket = !!d.route;
+  const layout = chooseLayout({ hasTicket, hasQuote: !!d.quote, theme: d.theme }, rng);
   const p1 = [];
-  p1.push(item('title', { x: 6, y: 5, w: 60, rot: -2 }, { text: title }, 5));
-  p1.push(item('date', { x: 70, y: 5, w: 24, rot: 6 }, { text: dateLabel(now) }, 5));
-  p1.push(item('photo', { x: 7, y: 21, w: 48, rot: -3 }, { src: null }, 2));
-  p1.push(item('tape', { x: 19, y: 19, w: 24, rot: -7 }, { pattern: 'stripes', color: 1 }, 6));
+  p1.push(it('title', { text: title }, 60, 5));
+  p1.push(it('date', { text: dateLabel(now) }, 24, 5));
+  const photo = it('photo', { src: null, art: scenes[0] }, 46, 2);
+  p1.push(photo, tapeOn(photo, rng() < 0.3 ? 'corner' : 'top'));
+  if (layout === 'pair') {
+    const photo2 = it('photo', { src: null, art: scenes[1] || scenes[0] }, 40, 2);
+    p1.push(photo2, tapeOn(photo2));
+  }
+  if (d.route) p1.push(it('ticket', { from: d.route.from, to: d.route.to }, 40));
+  else if (d.places[0]) p1.push(it('label', { text: d.places[0] }, 34));
+  if (people[0]) p1.push(it('nametag', people.shift(), 32, 4));
 
-  let sideUsed = 'none';
-  if (d.route) {
-    p1.push(item('ticket', { x: 57, y: 22, w: 38, rot: 4 }, { from: d.route.from, to: d.route.to }, 3));
-    sideUsed = 'ticket';
-  } else if (d.places[0]) {
-    p1.push(item('label', { x: 58, y: 24, w: 36, rot: 4 }, { text: d.places[0] }, 3));
-    sideUsed = 'label';
-  } else if (d.people[0]) {
-    p1.push(item('nametag', { x: 59, y: 23, w: 34, rot: 5 }, d.people[0], 3));
-    sideUsed = 'person';
+  if (long) {
+    highlights.slice(0, d.quote ? 2 : 3).forEach((h) => p1.push(it('note', { text: h }, 48)));
   } else {
-    p1.push(item('doodle', { x: 64, y: 22, w: 24, rot: 8 }, { kind: doodles.shift() }, 3));
+    p1.push(it('note', { text: d.text }, 56));
   }
-
-  const firstNote = clip(d.sentences, twoPages ? 150 : 230);
-  if (d.quote) p1.push(item('quote', { x: 40, y: 52, w: 55, rot: 2 }, { text: d.quote }, 4));
-  p1.push(item('note', { x: 6, y: d.quote ? 65 : 56, w: twoPages ? 52 : 58, rot: -1 }, { text: firstNote.text }, 3));
-
-  const p1Doodles = [
-    { x: 61, y: 41, w: 14, rot: -6 },
-    { x: 80, y: 41, w: 12, rot: 10 },
-    { x: 84, y: 66, w: 11, rot: -8 },
-  ];
-  p1Doodles.forEach((s) => doodles.length && p1.push(item('doodle', s, { kind: doodles.shift() }, 4)));
-
+  if (d.quote) p1.push(it('quote', { text: shorten(trimFiller(d.quote), 18) }, 50, 4));
   if (!twoPages) {
-    if (d.wish) p1.push(item('tag', { x: 66, y: 64, w: 28, rot: 6 }, { text: d.wish }, 5));
-    d.people
-      .filter((_, i) => !(sideUsed === 'person' && i === 0))
-      .slice(0, 1)
-      .forEach((p) => p1.push(item('nametag', { x: 62, y: 76, w: 30, rot: -4 }, p, 5)));
+    if (d.wish) p1.push(it('tag', { text: shorten(trimFiller(d.wish), 12) }, 30, 5));
+    keywords.slice(0, 2).forEach((k) => p1.push(it('label', { text: k, kw: true }, 26, 4)));
   }
-  p1.push(item('mood', { x: twoPages ? 62 : 8, y: twoPages ? 84 : 88, w: 30, rot: -4 }, { mood: d.mood }, 6));
+  p1.push(it('mood', { mood: d.mood }, 28, 6));
+  decorKinds(doodles, rng, rng.int(3, 4)).forEach((kind) => p1.push(it('doodle', { kind }, 11, 4)));
 
-  const pages = [{ id: uid(), paper: { ...PAPER[d.theme] }, items: p1 }];
+  const pages = [{ id: uid(), layout, settled: false, paper: randomPaper(d.theme, rng), items: arrange(p1, layout, rng) }];
 
-  // ---- Page 2 ----
+  // ---- Page 2 (long stories) ----
   if (twoPages) {
-    const rest = d.sentences.slice(firstNote.used);
+    const l2 = chooseLayout({ page2: true }, rng);
     const p2 = [];
-    p2.push(item('tape', { x: 32, y: 3, w: 36, rot: 2 }, { pattern: 'dots', color: 2 }, 6));
-    p2.push(item('note', { x: 8, y: 7, w: 64, rot: 1 }, { text: clip(rest.length ? rest : d.sentences, 420).text }, 3));
-    p2.push(item('photo', { x: 52, y: 46, w: 42, rot: 4 }, { src: null }, 2));
-    p2.push(item('tape', { x: 63, y: 44, w: 20, rot: 10 }, { pattern: 'plain', color: 3 }, 6));
-    if (d.wish) p2.push(item('tag', { x: 8, y: 54, w: 34, rot: -5 }, { text: d.wish }, 5));
-    d.people
-      .filter((_, i) => !(sideUsed === 'person' && i === 0))
-      .slice(0, 2)
-      .forEach((p, i) => p2.push(item('nametag', { x: 9 + i * 3, y: 74 + i * 10, w: 34, rot: i ? 3 : -3 }, p, 5)));
-    const p2Doodles = [
-      { x: 77, y: 10, w: 14, rot: 8 },
-      { x: 44, y: 76, w: 12, rot: -10 },
-      { x: 82, y: 88, w: 11, rot: 6 },
-    ];
-    p2Doodles.forEach((s) => doodles.length && p2.push(item('doodle', s, { kind: doodles.shift() }, 4)));
-    pages.push({ id: uid(), paper: { ...PAPER[d.theme], tone: (PAPER[d.theme].tone + 3) % 5 }, items: p2 });
+    const photo2 = it('photo', { src: null, art: scenes[1] || scenes[0] }, 42, 2);
+    p2.push(photo2, tapeOn(photo2));
+    highlights.slice(3).forEach((h) => p2.push(it('note', { text: h }, 48)));
+    if (d.wish) p2.push(it('tag', { text: shorten(trimFiller(d.wish), 12) }, 32, 5));
+    people.slice(0, 2).forEach((p) => p2.push(it('nametag', p, 32, 5)));
+    keywords.forEach((k) => p2.push(it('label', { text: k, kw: true }, 26, 4)));
+    decorKinds(doodles.slice(2), rng, rng.int(3, 4)).forEach((kind) => p2.push(it('doodle', { kind }, 11, 4)));
+    pages.push({ id: uid(), layout: l2, settled: false, paper: randomPaper(d.theme, rng, pages[0].paper), items: arrange(p2, l2, rng, true) });
   }
 
   return {

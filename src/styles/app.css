@@ -412,6 +412,11 @@ button.memory:active { transform: scale(0.98); }
 .editor-under > * { grid-area: 1 / 1; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; opacity: 0; pointer-events: none; transition: opacity var(--dur-med); }
 .pager.is-on { opacity: 1; pointer-events: auto; }
+/* remix bar: Surprise me / Layout / Tidy, in the same row as the pager */
+.remixbar { display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 44px; opacity: 0; pointer-events: none; translate: 0 6px; transition: opacity var(--dur-med), translate var(--dur-med) var(--ease-out); }
+.remixbar.is-on { opacity: 1; pointer-events: auto; translate: 0 0; }
+.remixbar .btn-icon { width: 40px; min-height: 40px; }
+@media (max-width: 419px) { .remixbar { gap: 6px; } .remixbar .rx-label { display: none; } .remixbar .btn-sm:has(.rx-label) { width: 44px; padding: 0; justify-content: center; } }
 .pager .btn-icon { width: 40px; min-height: 40px; }
 .pager-dots { display: flex; }
 .pager-dot { width: 22px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; }
@@ -448,7 +453,7 @@ button.memory:active { transform: scale(0.98); }
 .toolbar {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   padding: 6px;
   background: var(--cream);
@@ -844,6 +849,7 @@ button.memory:active { transform: scale(0.98); }
   [data-tip] { position: relative; }
   [data-tip]::after {
     content: attr(data-tip);
+    content: attr(data-tip) / ''; /* visual only: screen readers use the button's own name */
     position: absolute; z-index: 60; top: calc(100% + 8px); left: 50%; translate: -50% 4px;
     padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--cream);
     font: 600 12px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; white-space: nowrap;

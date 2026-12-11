@@ -21,3 +21,6 @@
 
 ## Pages and layout
 The editor fills one screen: top bar, optional song strip, the canvas, one "under" row, and the tools bar pinned at the bottom. The canvas is a size container, so the page is as big as fits (`min(100cqw, 100cqh × 0.75)`). The under row shows the pager (‹ dots ›, count, + page) or, when an item is selected, the selection tools in the same spot. Swiping horizontally on empty paper or canvas switches pages; swipes starting on an item are ignored so dragging still works.
+
+## Remix (v0.8)
+The Remix tool swaps the pager row for three buttons: Surprise me (`surprise()`), Layout (`relayout()`) and Tidy (`tidy()` with measured sizes). Each is one undo step; the page gets `is-moving` for 700ms so items glide. After Surprise/Layout the page is re-settled with real sizes without adding an undo step.

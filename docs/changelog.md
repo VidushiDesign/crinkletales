@@ -145,3 +145,15 @@
 
 - Every grid column can now shrink (`minmax(0, 1fr)` instead of `1fr`): journal cards, insight stats, style picker, sticker grid, coming-soon cards and the story details. Long titles end with "…" instead of widening the page.
 - Safety net on phones: the content area never scrolls sideways and the page doesn't rubber-band. Rows that are meant to swipe sideways (like "Latest pages") still swipe.
+
+## v0.8 (11 Dec 2026) · the variety engine
+**Why:** tester feedback: every page looked the same, long entries became big blocks of text, and empty photo frames felt dead. Most people aren't designers, so Crinkletales should do the creative work for them, the way Canva does.
+
+- **Highlights, not paragraphs.** Long entries (45+ words) get the 2 to 3 best moments as short notes: sentences with a person, place, food, feeling or something specific win. Filler ("like", "basically", "honestly", repeated words) is trimmed, each note is about 15 words max. Places, foods and things (party, office, pizza) become small labels. The full text stays in "pull out the full story".
+- **Relevant pictures.** Empty photo frames show an illustrated scene that fits the entry (30 scenes: chai, coffee, food, train, plane, beach, mountains, palace, rain, friends, family, work, gym, movie...). Bundled with the app, nothing is searched online. A "your photo" chip swaps in a real photo.
+- **8 layouts** (classic, photo right, big photo, polaroid pair, diary column, collage, ticket-led travel, quote-led feelings) + 3 for second pages, picked at random with small random tilts, sizes and spacing.
+- **5 new papers** (graph, notebook, kraft, receipt, airmail), picked at random to suit the theme. **2 new tapes** (check, pinstripe). **8 new stickers** (sparkle, stamp, coffee ring, plant, music note, envelope, camera, film).
+- **Remix in the editor** (new tool in the tools bar): **Surprise me** = whole new page (layout, paper, tapes, stickers, picture; your words and photos stay). **Layout** = same things, new arrangement. **Tidy** = neaten what you dumped on, nothing overlapping or hanging off the page. Items glide to their new spots. Undo always goes back.
+- **Settle step:** a new page's plan uses estimated sizes; right after it's drawn, Crinkletales measures the real sizes (real fonts) and untangles once. If it's still too full, it drops extra keyword labels, then shrinks an oversized photo.
+- Better titles: skip date-only first sentences ("Friday, 20th November."), never end on a dangling word ("…Mom after"). Palaces, forts and museums count as travel; "heavy" no longer means sad.
+- Fix: hover tooltips were being read out as part of button names by screen readers; they're visual only now.

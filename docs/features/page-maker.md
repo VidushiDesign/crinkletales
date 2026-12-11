@@ -21,3 +21,9 @@
 - Lists of places, foods and moods live at the top of the file. Add words there.
 
 **Last updated:** 20 Nov 2026 (v0.1)
+
+## v0.8: variety engine
+- `lib/highlights.js` picks 2 to 3 best sentences (score: people, places, food, feelings, senses, numbers), trims filler and shortens; `keywordsFor` makes keyword labels.
+- `lib/art.js` matches words to the illustrated scenes in `components/Scene.jsx`; photo items carry `props.art` until a real photo is added.
+- `lib/remix.js`: 8 layouts (+3 second-page) as slot lists per item kind; `arrange` fills slots with jitter, `untangle` pushes overlaps apart (tilt-aware boxes, ranked so titles hold and small things move), sends stuck items to the emptiest free spot, and keeps tapes stuck to their photo (`props.on`).
+- `lib/settle.js`: pages are created with `settled: false`; after the first draw, real sizes are measured and the page is untangled once.

@@ -71,6 +71,74 @@ const SHAPES = {
   moon: (f) => <path d="M64 12a38 38 0 1022 62A32 32 0 0164 12z" fill={f(5)} />,
 };
 
+// Dec 2026: more stickers
+Object.assign(SHAPES, {
+  sparkle: (f) => (
+    <g>
+      <path d="M44 14c3 18 8 24 26 28-18 4-23 10-26 28-3-18-8-24-26-28 18-4 23-10 26-28z" fill={f(0)} />
+      <path d="M76 62c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill={f(4)} />
+    </g>
+  ),
+  stamp: (f) => (
+    <g>
+      <path d="M16 12h68v76H16z" fill="#fff" strokeDasharray="4 4" />
+      <rect x="24" y="20" width="52" height="46" fill={f(4)} />
+      <path d="M30 58l14-20 10 12 8-8 10 16z" fill={f(3)} />
+      <circle cx="62" cy="32" r="6" fill={f(0)} />
+      <path d="M26 78h30" strokeLinecap="round" />
+    </g>
+  ),
+  ring: () => (
+    <g opacity="0.55">
+      <circle cx="50" cy="50" r="34" fill="none" stroke="#8a5a2b" strokeWidth="6" strokeDasharray="60 6 30 8 90 4" />
+      <circle cx="50" cy="50" r="29" fill="none" stroke="#8a5a2b" strokeWidth="1.5" opacity="0.5" />
+    </g>
+  ),
+  plant: (f) => (
+    <g>
+      <path d="M32 62h36l-5 28H37z" fill={f(1)} />
+      <path d="M50 62V30" fill="none" />
+      <path d="M50 44c-14-2-20-12-18-22 12 0 18 10 18 22zM50 38c12-4 18-14 16-24-12 2-16 12-16 24z" fill={f(3)} />
+    </g>
+  ),
+  note: (f) => (
+    <g>
+      <path d="M38 70V22l36-8v46" fill="none" strokeWidth="5" />
+      <ellipse cx="30" cy="70" rx="10" ry="8" fill={f(2)} />
+      <ellipse cx="66" cy="62" rx="10" ry="8" fill={f(2)} />
+    </g>
+  ),
+  envelope: (f) => (
+    <g>
+      <rect x="10" y="26" width="80" height="52" rx="3" fill={f(5)} />
+      <path d="M10 28l40 30 40-30" fill="none" />
+      <path d="M50 66c-4-5-10 0-4 5l4 3 4-3c6-5 0-10-4-5z" fill={f(1)} />
+    </g>
+  ),
+  camera: (f) => (
+    <g>
+      <rect x="12" y="32" width="76" height="48" rx="8" fill={f(4)} />
+      <path d="M34 32l6-10h20l6 10" fill={f(5)} />
+      <circle cx="50" cy="56" r="15" fill="#fff" />
+      <circle cx="50" cy="56" r="7" fill={f(2)} />
+      <rect x="70" y="40" width="10" height="6" rx="2" fill={f(0)} />
+    </g>
+  ),
+  film: (f) => (
+    <g>
+      <path d="M10 30h80v40H10z" fill="#1B1A17" />
+      {[16, 30, 44, 58, 72].map((x) => (
+        <g key={x}>
+          <rect x={x} y="34" width="6" height="4" fill="#fff" stroke="none" />
+          <rect x={x} y="62" width="6" height="4" fill="#fff" stroke="none" />
+        </g>
+      ))}
+      <rect x="16" y="42" width="30" height="16" fill={f(4)} stroke="none" />
+      <rect x="52" y="42" width="30" height="16" fill={f(0)} stroke="none" />
+    </g>
+  ),
+});
+
 export const DOODLE_KINDS = Object.keys(SHAPES);
 
 export default function Doodle({ kind = 'star', skin = 'pop', className }) {

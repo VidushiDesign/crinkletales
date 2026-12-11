@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft, Undo2, Redo2, Volume2, VolumeX, Check, Sticker, Scissors, PenLine, ImagePlus,
-  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music, Crop, ChevronDown, ChevronLeft, ChevronRight,
+  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music, Crop, ChevronDown, ChevronLeft, ChevronRight, Wand2, Sparkles, Shuffle, LayoutGrid, X,
 } from 'lucide-react';
 import CropSheet from '../components/CropSheet.jsx';
 import { SongSheet } from '../components/MusicCassette.jsx';
@@ -14,7 +14,10 @@ import Doodle, { DOODLE_KINDS } from '../components/Doodle.jsx';
 import { Press, Sheet, Chip } from '../components/ui.jsx';
 import { sound, itemSound } from '../lib/sound.js';
 import { uid } from '../lib/storage.js';
-import { dateLabel } from '../lib/generate.js';
+import { dateLabel, detect, doodlesFor } from '../lib/generate.js';
+import { scenesFor } from '../lib/art.js';
+import { surprise, relayout, tidy, makeRng, TAPE_PATTERNS } from '../lib/remix.js';
+import { measureSizes, useSettle } from '../lib/settle.js';
 import { fileToSmallDataUrl } from '../lib/image.js';
 import { track } from '../lib/track.js';
 
@@ -26,7 +29,6 @@ const FONTS = [
   { id: 'label', label: 'LABEL' },
   { id: 'big', label: 'BIG' },
 ];
-const TAPE_PATTERNS = ['stripes', 'dots', 'grid', 'plain'];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -53,6 +55,9 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   const [editing, setEditing] = useState(null); // { id, text, font }
   const [cropId, setCropId] = useState(null);
   const [hint, setHint] = useState(true);
+  const [remix, setRemix] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const moveT = useRef(null);
   const past = useRef([]);
   const future = useRef([]);
   const [, force] = useState(0);
@@ -378,6 +383,51 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     track('style_switched', { style });
   };
 
+  // ---- remix: Surprise me / Layout / Tidy (all undo-able) ----
+  const remixCtx = () => {
+    const d = detect(entry.text || '');
+    return { theme: entry.theme || d.theme, pageIndex: pi, doodles: doodlesFor(d), scenes: scenesFor(entry.text || '', entry.theme || d.theme) };
+  };
+  const withPage = (np) => ({ ...entry, pages: entry.pages.map((p, i) => (i === pi ? np : p)) });
+  const glide = () => {
+    setMoving(true);
+    clearTimeout(moveT.current);
+    moveT.current = setTimeout(() => setMoving(false), 700);
+  };
+  const doSurprise = () => {
+    setSel(null);
+    glide();
+    commit(withPage({ ...surprise(page, remixCtx(), makeRng()), settled: false }));
+    sound.page();
+    track('remix_surprise');
+  };
+  const doLayout = () => {
+    setSel(null);
+    glide();
+    commit(withPage({ ...relayout(page, remixCtx(), makeRng()), settled: false }));
+    sound.slide();
+    track('remix_layout');
+  };
+  const doTidy = () => {
+    const el = pageRef.current?.querySelector('.page');
+    if (!el) return;
+    setSel(null);
+    glide();
+    commit(withPage(tidy(page, measureSizes(el), makeRng())));
+    sound.paper();
+    track('remix_tidy');
+  };
+  // after a remix, measure the real page and untangle once (no extra undo step)
+  useSettle(
+    entry,
+    (e) => {
+      const stamped = { ...e, updatedAt: Date.now() };
+      setEntry(stamped);
+      onSave(stamped);
+    },
+    (i) => (i === pi ? pageRef.current?.querySelector('.page') : null),
+  );
+
   // keyboard (desktop)
   useEffect(() => {
     const onKey = (e) => {
@@ -412,9 +462,15 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     { id: 'photo', label: 'Photo', tip: 'Add a photo', Icon: ImagePlus },
     { id: 'paper', label: 'Paper', tip: 'Change the paper', Icon: StickyNote },
     { id: 'style', label: 'Style', tip: 'Pop or Japandi look', Icon: Palette },
+    { id: 'remix', label: 'Remix', tip: 'Surprise me, shuffle or tidy', Icon: Wand2 },
   ];
   const onTool = (id) => {
     sound.tap();
+    if (id === 'remix') {
+      setSel(null);
+      setRemix((r) => !r);
+      return;
+    }
     if (id === 'write') {
       const it = addItem('note', { text: 'write something…', font: 'hand' }, 46);
       openEdit(it);
@@ -497,6 +553,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
               page={page}
               skin={skin}
               editable
+              className={moving ? 'is-moving' : ''}
               selectedId={sel}
               onItemPointerDown={onItemPointerDown}
               onItemDoubleTap={(it) => (TEXT_TYPES.includes(it.type) ? openEdit(it) : it.type === 'photo' && it.props?.src && setCropId(it.id))}
@@ -528,7 +585,21 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
 
 
         <div className="editor-under">
-        <div className={`pager ${selected ? '' : 'is-on'} ${entry.pages.length < 2 ? 'is-single' : ''}`} aria-hidden={!!selected}>
+        <div className={`remixbar ${remix && !selected ? 'is-on' : ''}`} aria-hidden={!remix || !!selected}>
+          <Press variant="primary" size="sm" sfx={null} onClick={doSurprise} tip="New layout, paper, tapes and stickers">
+            <Sparkles aria-hidden="true" /> Surprise me
+          </Press>
+          <Press size="sm" sfx={null} onClick={doLayout} aria-label="Layout" tip="Same things, new arrangement">
+            <Shuffle aria-hidden="true" /> <span className="rx-label">Layout</span>
+          </Press>
+          <Press size="sm" sfx={null} onClick={doTidy} aria-label="Tidy" tip="Neaten what's on the page">
+            <LayoutGrid aria-hidden="true" /> <span className="rx-label">Tidy</span>
+          </Press>
+          <Press variant="icon" aria-label="Close remix" onClick={() => setRemix(false)}>
+            <X aria-hidden="true" />
+          </Press>
+        </div>
+        <div className={`pager ${selected || remix ? '' : 'is-on'} ${entry.pages.length < 2 ? 'is-single' : ''}`} aria-hidden={!!selected || remix}>
           <Press variant="icon" aria-label="Previous page" disabled={pi === 0} onClick={() => goPage(pi - 1)}>
             <ChevronLeft aria-hidden="true" />
           </Press>
@@ -589,7 +660,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
               key={id}
               type="button"
               data-tip={tip}
-              className={`tool ${sheet === id ? 'is-active' : ''}`}
+              className={`tool ${sheet === id || (id === 'remix' && remix) ? 'is-active' : ''}`}
               onClick={() => onTool(id)}
             >
               <Icon aria-hidden="true" />
