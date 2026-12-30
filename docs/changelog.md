@@ -199,3 +199,11 @@
 - Feedback row appears once the Google Form link is pasted into `FEEDBACK_URL` in `src/screens/You.jsx`
 
 **Desktop:** tuned for 150% zoom (about 1280×720), hover states on things you can press.
+
+## v0.9.1 (30 Dec 2026)
+**Why:** Vidushi: talking and typing felt like two separate screens, and the box looked like an input you couldn't type in.
+- Talk it / Type it tabs removed. One writing card: type any time, or tap the orange mic in the box's corner and talk
+- Spoken words land in the same box after what you typed; the box is locked while recording, editable again after stop
+- The cassette stays above the box and spins (with a REC timer) while the mic is on
+- Cassette label straightened: centred, one line, even spacing
+- Home's Talk button starts the mic straight away; browsers without speech get a plain typing box
