@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Pencil, Trash2, Mail, Wand2, Share2 } from 'lucide-react';
+import { ArrowLeft, Pencil, Trash2, BookOpen, Wand2, Share2, Check, X } from 'lucide-react';
 import ShareSheet from '../components/ShareSheet.jsx';
 import { Press, Confirm } from '../components/ui.jsx';
 import Page, { NoteThumb } from '../components/Page.jsx';
@@ -15,6 +15,7 @@ export default function Entry({ entry, back, go, onDelete, onUpdate, onMakePages
   const [pocket, setPocket] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(null); // editing the title when not null
 
   if (!entry) {
     return (
@@ -37,20 +38,87 @@ export default function Entry({ entry, back, go, onDelete, onUpdate, onMakePages
         <Press variant="icon" aria-label="Back" onClick={back}>
           <ArrowLeft aria-hidden="true" />
         </Press>
-        <div className="topbar-title" data-clarity-mask="true">
-          <strong>{entry.title}</strong>
-          <span>{dateLabel(entry.createdAt)}</span>
-        </div>
+        {titleDraft === null ? (
+          <button
+            type="button"
+            className="topbar-title title-edit"
+            data-clarity-mask="true"
+            aria-label={`Rename: ${entry.title}`}
+            onClick={() => setTitleDraft(entry.title)}
+          >
+            <strong>
+              <span className="tt">{entry.title}</span> <Pencil aria-hidden="true" />
+            </strong>
+            <span>{dateLabel(entry.createdAt)}</span>
+          </button>
+        ) : (
+          <form
+            className="topbar-title title-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const t = titleDraft.trim().replace(/\s+/g, ' ');
+              if (t) onUpdate({ ...entry, title: t, updatedAt: Date.now() });
+              setTitleDraft(null);
+              sound.tap();
+            }}
+          >
+            <label className="sr-only" htmlFor="entry-title">
+              Title
+            </label>
+            <input
+              id="entry-title"
+              autoFocus
+              value={titleDraft}
+              maxLength={60}
+              data-clarity-mask="true"
+              onChange={(e) => setTitleDraft(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && setTitleDraft(null)}
+            />
+            <Press variant="icon" size="sm" type="button" aria-label="Cancel" onClick={() => setTitleDraft(null)}>
+              <X aria-hidden="true" />
+            </Press>
+            <Press variant="icon" size="sm" type="submit" aria-label="Save title">
+              <Check aria-hidden="true" />
+            </Press>
+          </form>
+        )}
         <Press variant="icon" aria-label="Delete entry" sfx={null} onClick={() => setConfirm(true)}>
           <Trash2 aria-hidden="true" />
         </Press>
       </header>
 
-      <div className="entry-tags">
-        <span className="pill">{entry.theme}</span>
-        <span className="pill pill-sky">mood: {MOOD_LABEL[entry.mood] || entry.mood}</span>
-        <span className="pill pill-butter">{entry.style}</span>
-      </div>
+      {/* plain text, not pills: these aren't buttons */}
+      <p className="entry-sub">
+        {entry.theme} · feeling {MOOD_LABEL[entry.mood] || entry.mood} · {entry.style === 'japandi' ? 'Japandi' : 'Pop'} look
+      </p>
+      {entry.pages.length ? (
+        <Press size="sm" variant="ghost" className="story-btn" sfx="paper" aria-expanded={pocket} aria-controls="pocket-story" onClick={togglePocket}>
+          <BookOpen aria-hidden="true" /> {pocket ? 'Hide full story' : 'Read full story'}
+        </Press>
+      ) : null}
+
+      {entry.pages.length && pocket ? (
+        <section className="story-panel" id="pocket-story" data-clarity-mask="true">
+          <p className="eyebrow">the full story</p>
+          <p className="pocket-text">{entry.text}</p>
+          <dl className="pocket-meta">
+            {entry.people?.length ? (
+              <>
+                <dt>with</dt>
+                <dd>{entry.people.join(', ')}</dd>
+              </>
+            ) : null}
+            {entry.places?.length ? (
+              <>
+                <dt>where</dt>
+                <dd>{entry.places.join(', ')}</dd>
+              </>
+            ) : null}
+            <dt>told by</dt>
+            <dd>{entry.mode === 'talk' ? 'talking' : 'typing'}</dd>
+          </dl>
+        </section>
+      ) : null}
 
       <MusicCassette music={entry.music || null} onChange={(music) => onUpdate({ ...entry, music })} />
 
@@ -93,47 +161,6 @@ export default function Entry({ entry, back, go, onDelete, onUpdate, onMakePages
         entry={entry}
         getNodes={() => [...document.querySelectorAll('.spread .page, .note-view .note-thumb')]}
       />
-
-      {entry.pages.length ? (
-      <section className={`pocket ${pocket ? 'is-open' : ''}`}>
-        <div className="pocket-card" id="pocket-story" aria-hidden={!pocket} data-clarity-mask="true">
-          <p className="eyebrow">the full story</p>
-          <p className="pocket-text">{entry.text}</p>
-          <dl className="pocket-meta">
-            {entry.people?.length ? (
-              <>
-                <dt>with</dt>
-                <dd>{entry.people.join(', ')}</dd>
-              </>
-            ) : null}
-            {entry.places?.length ? (
-              <>
-                <dt>where</dt>
-                <dd>{entry.places.join(', ')}</dd>
-              </>
-            ) : null}
-            {entry.song ? (
-              <>
-                <dt>soundtrack</dt>
-                <dd>{entry.song}</dd>
-              </>
-            ) : null}
-            <dt>told by</dt>
-            <dd>{entry.mode === 'talk' ? 'talking' : 'typing'} · {entry.words} words</dd>
-          </dl>
-        </div>
-        <button
-          type="button"
-          className="pocket-front"
-          aria-expanded={pocket}
-          aria-controls="pocket-story"
-          onClick={togglePocket}
-        >
-          <Mail aria-hidden="true" />
-          {pocket ? 'tuck it back in' : 'pull out the full story'}
-        </button>
-      </section>
-      ) : null}
 
       <Confirm
         open={confirm}

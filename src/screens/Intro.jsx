@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Lock } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { Press } from '../components/ui.jsx';
 import Page from '../components/Page.jsx';
 import { generateEntry } from '../lib/generate.js';
@@ -88,7 +88,7 @@ export default function Intro({ onDone }) {
               </div>
             </div>
             <div className="intro-lock">
-              <Lock aria-hidden="true" /> private, on this device
+              <ShieldCheck aria-hidden="true" /> private, on this device
             </div>
           </div>
         )}

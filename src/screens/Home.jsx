@@ -66,14 +66,11 @@ export default function Home({ data, go }) {
   return (
     <div className="screen home">
       <header className="home-head">
-        <div className="chip-row">
-          <span className="pill">{dateLabel(Date.now())}</span>
-          {streak > 0 ? (
-            <span className="pill pill-mustard">
-              {streak} day streak
-            </span>
-          ) : null}
-        </div>
+        {/* plain labels, not pills: they can't be pressed */}
+        <p className="home-date">
+          {dateLabel(Date.now())}
+          {streak > 0 ? <span> · {streak} day streak</span> : null}
+        </p>
         <h1>
           {greeting()},{' '}
           <span className="hl" data-clarity-mask="true">{settings.name ? `${settings.name}.` : 'you.'}</span>

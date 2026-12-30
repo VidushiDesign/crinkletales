@@ -76,7 +76,7 @@ export default function App() {
   );
   const lastStyle = data.entries[0]?.style || 'pop';
 
-  const onMake = (text, mode, skip) => {
+  const onMake = (text, mode, skip, skipped = []) => {
     if (skip) {
       const note = makeNoteEntry(text, { mode, style: lastStyle });
       update((d) => ({ ...d, entries: [note, ...d.entries] }));
@@ -85,13 +85,13 @@ export default function App() {
       notify('Kept as words. No page today.');
       return;
     }
-    pending.current = { text, mode };
+    pending.current = { text, mode, skipped };
     replace('generating');
   };
   const onGenerated = useCallback(() => {
     const p = pending.current;
     if (!p) return replace('home');
-    const entry = generateEntry(p.text, { mode: p.mode, style: lastStyle });
+    const entry = generateEntry(p.text, { mode: p.mode, style: lastStyle, skipped: p.skipped });
     pending.current = null;
     update((d) => ({ ...d, entries: [entry, ...d.entries] }));
     track('entry_created', { theme: entry.theme, pages: entry.pages.length, mode: entry.mode });
@@ -128,10 +128,15 @@ export default function App() {
           onSave={saveEntry}
           soundOn={data.settings.sound}
           setSoundOn={(on) => setSettings({ sound: on })}
-          onDone={() => {
+          onDone={(latest) => {
             sound.page();
-            replace('entry', { id: entry.id });
-            notify('Tucked into your journal');
+            // back from the entry goes to the journal, not home (Mehul)
+            setStack((s) => {
+              const prev = s.slice(0, -1);
+              const base = prev.length && prev[prev.length - 1].name !== 'home' ? prev : [{ name: 'journal', params: {} }];
+              return [...base, { name: 'entry', params: { id: entry.id } }];
+            });
+            notify(`Saved “${(latest || entry).title}” to your journal`);
           }}
         />
       ) : null;

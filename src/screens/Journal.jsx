@@ -43,8 +43,14 @@ export default function Journal({ data, go }) {
           <span className="cover-strap" />
         </div>
         <div className="cover-inside">
-          <p className="eyebrow">{entries.length} {entries.length === 1 ? 'entry' : 'entries'}</p>
-          <h1>{settings.name ? `${settings.name}’s journal` : 'Your journal'}</h1>
+          <span className="cover-tape" aria-hidden="true" />
+          <h1 className="cover-title" data-clarity-mask="true">
+            <small>the journal of</small>
+            {settings.name || 'you'}
+          </h1>
+          <span className="cover-stamp">
+            {entries.length} {entries.length === 1 ? 'page' : 'pages'}
+          </span>
         </div>
       </div>
 

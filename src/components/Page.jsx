@@ -11,6 +11,9 @@ export const PAPER_TONES = {
   pop: ['#FFFDF7', '#E8D2AE', '#FBE7A6', '#CFE0FF', '#C8DDB0'],
   japandi: ['#F7F3EC', '#EDE6DA', '#E3D5C1', '#DCE0D3', '#E9DCD3'],
 };
+// mood: a doodle by default (Mehul found the faces annoying); face or emoji are options
+export const MOOD_DOODLE = { happy: 'sun', calm: 'leaf', excited: 'sparkle', grateful: 'flower', proud: 'star', loved: 'heart', tired: 'moon', anxious: 'cloud', sad: 'rain', meh: 'cup' };
+export const MOOD_EMOJI = ['😊', '😌', '🥰', '🤩', '😴', '😢', '😤', '🙏', '🥲', '✨'];
 export const PAPER_TEXTURES = ['plain', 'grid', 'lined', 'dots', 'graph', 'notebook', 'kraft', 'receipt', 'airmail'];
 const TAPE = {
   pop: ['#F5C431', '#FF5B37', '#8FA8FF', '#C8DDB0', '#FBE7A6'],
@@ -133,7 +136,13 @@ function ItemBody({ it, skin, onPhoto }) {
       return (
         <div className="pi-mood">
           <span className="pi-mood-face">
-            <MoodFace mood={p.mood} skin={skin} />
+            {p.icon === 'face' ? (
+              <MoodFace mood={p.mood} skin={skin} />
+            ) : p.icon && !/^[a-z]+$/.test(p.icon) ? (
+              <span className="pi-mood-emoji">{p.icon}</span>
+            ) : (
+              <Doodle kind={p.icon || MOOD_DOODLE[p.mood] || 'star'} skin={skin} />
+            )}
           </span>
           <span>
             <small>mood</small>
@@ -191,6 +200,7 @@ export default function Page({
             width: `${it.w}%`,
             transform: `rotate(${it.rot || 0}deg)`,
             zIndex: it.z || 1,
+            ...(it.props?.size ? { '--fs': it.props.size } : null),
           }}
           onPointerDown={editable ? (e) => onItemPointerDown?.(e, it) : undefined}
           onDoubleClick={editable ? () => onItemDoubleTap?.(it) : undefined}

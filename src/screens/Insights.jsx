@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { MessageCircleQuestion, CalendarDays, Gift, Lock } from 'lucide-react';
+import { MessageCircleQuestion, CalendarDays, Gift, Sprout } from 'lucide-react';
 import { MoodFace } from '../components/Doodle.jsx';
 import { Press } from '../components/ui.jsx';
 import { MOOD_LABEL } from '../lib/generate.js';
@@ -63,7 +63,7 @@ export default function Insights({ data, go }) {
 
       {entries.length < 2 ? (
         <section className="card insight-card is-locked">
-          <Lock aria-hidden="true" />
+          <Sprout aria-hidden="true" />
           <h2>Two pages in, your first insight appears.</h2>
           <p className="muted">
             {entries.length === 1 ? 'One more to go.' : 'Start with today.'} Everything is worked out on this device.

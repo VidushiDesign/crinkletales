@@ -79,14 +79,15 @@ const NOT_NAMES = new Set([
   'Sunday', 'Also', 'After', 'Before', 'Later', 'Finally', 'Morning', 'Evening', 'Night', 'Office', 'Work', 'Home',
 ]);
 
+// questions a friend would ask, not a form
 export const PROMPTS = [
-  'Tell me one small thing from today. A meal, a person, a moment.',
-  'What made you smile today, even a little?',
-  'Where did you go today, and who was there?',
-  'What is something you want to remember from this week?',
-  'What is on your mind right now?',
-  'Describe today like a postcard to a friend.',
-  'What was the best thing you ate today?',
+  'So, how was today?',
+  'What happened today that you want to keep?',
+  'Anything small that made today better?',
+  'Where were you today, and who was with you?',
+  'What’s still on your mind tonight?',
+  'Best thing you ate today?',
+  'One moment from this week you don’t want to forget?',
 ];
 
 const has = (text, word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text);
@@ -272,9 +273,24 @@ export function pagesForNote(note) {
   return { ...note, kind: 'page', pages: fresh.pages, title: fresh.title, updatedAt: Date.now() };
 }
 
-export function generateEntry(text, { mode = 'type', style = 'pop', seed } = {}) {
+// leave out the chips the person removed on the writing screen ('place:Jaipur', 'mood:loved'...)
+export function applySkips(d, skipped = []) {
+  if (!skipped.length) return d;
+  const off = (k, label) => skipped.includes(`${k}:${label}`);
+  const out = { ...d };
+  if (d.route && off('route', `${d.route.from} to ${d.route.to}`)) out.route = null;
+  out.places = d.places.filter((p) => !off('place', p));
+  out.people = d.people.filter((p) => !off('person', p.name));
+  out.foods = d.foods.filter((f) => !off('food', f.name));
+  if (d.weather && off('weather', d.weather)) out.weather = null;
+  if (skipped.some((x) => x.startsWith('mood:'))) out.mood = 'meh';
+  if (skipped.includes('wish:a wish')) out.wish = null;
+  return out;
+}
+
+export function generateEntry(text, { mode = 'type', style = 'pop', seed, skipped = [] } = {}) {
   text = plainText(text);
-  const d = detect(text);
+  const d = applySkips(detect(text), skipped);
   const now = Date.now();
   const rng = makeRng(seed ?? now);
   const title = makeTitle(d);

@@ -24,3 +24,10 @@ The editor fills one screen: top bar, optional song strip, the canvas, one "unde
 
 ## Remix (v0.8)
 The Remix tool swaps the pager row for three buttons: Surprise me (`surprise()`), Layout (`relayout()`) and Tidy (`tidy()` with measured sizes). Each is one undo step; the page gets `is-moving` for 700ms so items glide. After Surprise/Layout the page is re-settled with real sizes without adding an undo step.
+
+## v0.9 additions
+- **Shortcuts:** Cmd/Ctrl+Z undo, Shift+Z or Y redo, D duplicate, C/V copy and paste, [ send back, ] bring forward, Enter edit, arrows nudge (Shift = 5), Delete, Esc deselect.
+- **Panels:** `Sheet` is a right side panel at ≥900px (no backdrop, page stays usable), a bottom sheet below.
+- **Text size:** `props.size` sets the CSS var `--fs`; page.css font sizes are `calc(Ncqw * var(--fs, 1))`. Changing font or size triggers a Tidy.
+- **Mood:** `props.icon` is a doodle kind, `'face'`, or an emoji. Default doodle per mood lives in `MOOD_DOODLE` (Page.jsx).
+- **Paper:** applies to all pages unless "Only page N" is picked.

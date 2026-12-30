@@ -157,3 +157,45 @@
 - **Settle step:** a new page's plan uses estimated sizes; right after it's drawn, Crinkletales measures the real sizes (real fonts) and untangles once. If it's still too full, it drops extra keyword labels, then shrinks an oversized photo.
 - Better titles: skip date-only first sentences ("Friday, 20th November."), never end on a dangling word ("…Mom after"). Palaces, forts and museums count as travel; "heavy" no longer means sad.
 - Fix: hover tooltips were being read out as part of button names by screen readers; they're visual only now.
+
+## v0.9 (30 Dec 2026)
+**Why:** Mehul's usability walkthrough (about 45 notes). Main themes: things that looked tappable weren't (and the reverse), no sense of what's saved, editing felt hidden, and the writing screen felt like a form.
+
+**Writing screen**
+- Talk it / Type it is now a clear two-tab switch at the top
+- The prompt sits inside the writing card as its heading, in plain human words, with a shuffle button; tapping anywhere on the card puts the cursor in it; the placeholder clears on focus
+- Browser spellcheck (red underlines) is on
+- Soft length limit: a note at 1,300 words, a hard stop at 1,500
+- If someone writes something very heavy (self-harm words), a gentle support card shows Tele-MANAS 14416 and findahelpline.com. Nothing is sent anywhere
+- "Spotted for your page" is now "Going on your page", with an info button and × on each chip to leave it off
+- Removed the "I'll look for…" line
+
+**Editor**
+- Tap empty space to deselect; double-click an empty photo to add one
+- Rotate and resize handles have icons and matching cursors
+- Bring to front and Send to back; Cmd/Ctrl + Z, Shift+Z, Y, D, C, V, [ and ]
+- Fonts now really change, plus S/M/L/XL size; the page tidies itself after a bigger font
+- Mood is editable: mood word, a doodle (default), face, or emoji
+- Name tag relation is editable, with quick picks
+- Edit panels have Save and Cancel and say what they edit ("Edit name tag")
+- One panel pattern: side panel on desktop, bottom sheet on phone
+- Item tools and Remix float over the page, so page switching is always visible
+- Remove page sits next to Add page, with a confirm
+- Paper changes all pages by default ("only this page" option)
+- "Saved" status in the top bar; Surprise me moved to the top bar; sounds toggle moved into Style
+- New tape-roll icon; stickers get a white die-cut edge; "words and labels" previews show the real look
+- The how-to hint stays until you move something, with a close button
+- Smoother dragging on desktop (one update per frame)
+
+**Entry, journal, you**
+- Back from a new entry goes to the journal
+- Tap the title to rename it; the save toast names the entry
+- "Read full story" button above the page (no envelope); no word counts
+- Theme, mood and look shown as plain text, not pill buttons; same for the date on Home
+- New journal cover: kraft notebook with your name on a label
+- Name: letters and spaces only, 2 to 24, with Save and a "Saved" confirmation
+- Six background music moods to pick from
+- No more lock icons (they read as "paid")
+- Feedback row appears once the Google Form link is pasted into `FEEDBACK_URL` in `src/screens/You.jsx`
+
+**Desktop:** tuned for 150% zoom (about 1280×720), hover states on things you can press.

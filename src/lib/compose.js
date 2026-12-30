@@ -30,6 +30,30 @@ export const PIECES = {
     pluck: 0.75,
     padCut: 1300,
   },
+  rainy: {
+    // Dm9 · Bbmaj7 · Fmaj7 · C/E, slow like rain on a window
+    chords: [[50, 57, 60, 64], [46, 53, 57, 62], [41, 53, 57, 60], [40, 48, 55, 60]],
+    beat: 1.4,
+    beatsPerChord: 4,
+    pluck: 0.28,
+    padCut: 600,
+  },
+  lofi: {
+    // Ebmaj7 · Dm7 · Cm7 · Bb6, a little jazzy
+    chords: [[51, 55, 58, 62], [50, 53, 57, 60], [48, 51, 55, 58], [46, 50, 53, 55]],
+    beat: 0.95,
+    beatsPerChord: 4,
+    pluck: 0.6,
+    padCut: 800,
+  },
+  golden: {
+    // D · A/C# · Bm7 · Gmaj7, warm evening light
+    chords: [[50, 54, 57, 62], [49, 52, 57, 61], [47, 54, 57, 62], [43, 50, 54, 59]],
+    beat: 0.9,
+    beatsPerChord: 4,
+    pluck: 0.65,
+    padCut: 1100,
+  },
 };
 
 let ctx = null;

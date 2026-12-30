@@ -12,6 +12,9 @@ export const TRACKS = [
   { id: 'calm', title: 'slow morning · soft piano', gen: 'calm' },
   { id: 'dreamy', title: 'cloud nap · dreamy', gen: 'dreamy' },
   { id: 'sunny', title: 'window seat · sunny', gen: 'sunny' },
+  { id: 'rainy', title: 'rain on glass · slow', gen: 'rainy' },
+  { id: 'lofi', title: 'late desk · lo-fi keys', gen: 'lofi' },
+  { id: 'golden', title: 'golden hour · warm', gen: 'golden' },
 ];
 
 const url = (file) => `${import.meta.env.BASE_URL}${file}`;
@@ -71,6 +74,17 @@ export const bgMusic = {
       ducked = 0;
       a.play().catch(() => {});
     } else a.pause();
+  },
+  pick(id) {
+    const i = TRACKS.findIndex((t) => t.id === id);
+    if (i < 0 || i === bgIndex) return;
+    const wasPlaying = bg && !bg.paused;
+    bg?.pause();
+    bg = null;
+    bgIndex = i;
+    const a = ensureBg();
+    if (wasPlaying && bgEnabled && !ducked) a.play().catch(() => {});
+    emit();
   },
   next() {
     if (!TRACKS.length) return;

@@ -1,17 +1,42 @@
-import { useState } from 'react';
-import { Lock, MessageSquare, Trash2, Volume2, VolumeX, PlayCircle, Music } from 'lucide-react';
-import { TRACKS } from '../lib/music.js';
-import { Press, Confirm } from '../components/ui.jsx';
+import { useEffect, useState } from 'react';
+import { ShieldCheck, MessageSquare, Trash2, Volume2, VolumeX, PlayCircle, Music, Check } from 'lucide-react';
+import { TRACKS, bgMusic } from '../lib/music.js';
+import { Press, Confirm, Chip } from '../components/ui.jsx';
 import { track } from '../lib/track.js';
 
-// Saturday: paste the Tally form link here.
+// Vidushi: paste the Google Form link between the quotes.
 export const FEEDBACK_URL = '';
-export const VERSION = 'v0.1 · round 1';
+export const VERSION = 'v0.9 · round 1';
+
+// letters (any language), spaces, apostrophes, dots and hyphens
+const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u;
+export const cleanName = (s) => s.replace(/\s+/g, ' ').trim();
+export const nameError = (s) => {
+  const n = cleanName(s);
+  if (!n) return '';
+  if (n.length < 2) return 'At least 2 letters, please.';
+  if (!NAME_OK.test(n)) return 'Letters and spaces only (no numbers or emoji).';
+  return '';
+};
 
 export default function You({ data, setSettings, onWipe, replayIntro }) {
   const { settings, entries } = data;
   const [confirm, setConfirm] = useState(false);
   const [name, setName] = useState(settings.name || '');
+  const [nameSaved, setNameSaved] = useState(false);
+  const [trackId, setTrackId] = useState(bgMusic.current()?.id);
+  useEffect(() => bgMusic.subscribe(() => setTrackId(bgMusic.current()?.id)), []);
+  const err = nameError(name);
+  const saveName = () => {
+    if (err) return;
+    const n = cleanName(name);
+    if (n === (settings.name || '')) return;
+    setSettings({ name: n });
+    setName(n);
+    setNameSaved(true);
+    setTimeout(() => setNameSaved(false), 2200);
+    track('name_saved');
+  };
 
   return (
     <div className="screen you">
@@ -21,16 +46,44 @@ export default function You({ data, setSettings, onWipe, replayIntro }) {
       </header>
 
       <section className="card">
-        <label className="field" data-clarity-mask="true">
-          <span>What should your journal call you?</span>
-          <input
-            value={name}
-            maxLength={24}
-            placeholder="your name (optional)"
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => setSettings({ name: name.trim() })}
-          />
-        </label>
+        <form
+          className="field"
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveName();
+          }}
+        >
+          <label htmlFor="you-name">What should your journal call you?</label>
+          <div className="name-row">
+            <input
+              id="you-name"
+              data-clarity-mask="true"
+              value={name}
+              maxLength={24}
+              autoComplete="given-name"
+              placeholder="your name (optional)"
+              aria-invalid={!!err}
+              aria-describedby="name-msg"
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameSaved(false);
+              }}
+              onBlur={saveName}
+            />
+            <Press type="submit" size="sm" variant="primary" disabled={!!err || cleanName(name) === (settings.name || '')}>
+              Save
+            </Press>
+          </div>
+          <small id="name-msg" className={`field-msg ${err ? 'is-error' : nameSaved ? 'is-ok' : ''}`} role="status">
+            {err || (nameSaved ? (
+              <>
+                <Check aria-hidden="true" /> Saved. Your journal cover now says {cleanName(name)}.
+              </>
+            ) : (
+              `${cleanName(name).length}/24 · letters and spaces`
+            ))}
+          </small>
+        </form>
       </section>
 
       <section className="card list">
@@ -46,10 +99,19 @@ export default function You({ data, setSettings, onWipe, replayIntro }) {
           <Music aria-hidden="true" />
           <span>
             <strong>Background music</strong>
-            <small>{TRACKS.length ? 'calm piano while you journal' : 'tracks arriving soon'}</small>
+            <small>soft music, made in the app, while you journal</small>
           </span>
           <span className={`switch ${settings.music ? 'is-on' : ''}`} aria-hidden="true" />
         </button>
+        {settings.music !== false ? (
+          <div className="music-pick" role="radiogroup" aria-label="Pick the background music">
+            {TRACKS.map((t) => (
+              <Chip key={t.id} active={trackId === t.id} onClick={() => bgMusic.pick(t.id)}>
+                {t.title.split(' · ')[0]}
+              </Chip>
+            ))}
+          </div>
+        ) : null}
         <button type="button" className="row" onClick={replayIntro}>
           <PlayCircle aria-hidden="true" />
           <span>
@@ -65,19 +127,11 @@ export default function You({ data, setSettings, onWipe, replayIntro }) {
               <small>2 minutes, it really helps</small>
             </span>
           </a>
-        ) : (
-          <div className="row is-static">
-            <MessageSquare aria-hidden="true" />
-            <span>
-              <strong>Feedback form</strong>
-              <small>coming with the round-1 launch</small>
-            </span>
-          </div>
-        )}
+        ) : null}
       </section>
 
       <section className="card privacy">
-        <Lock aria-hidden="true" />
+        <ShieldCheck aria-hidden="true" />
         <div>
           <strong>Your pages never leave this device.</strong>
           <p className="muted">

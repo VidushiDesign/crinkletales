@@ -3,18 +3,20 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft, Undo2, Redo2, Volume2, VolumeX, Check, Sticker, Scissors, PenLine, ImagePlus,
-  StickyNote, Palette, Pencil, BringToFront, Copy, Trash2, Plus, Music, Crop, ChevronDown, ChevronLeft, ChevronRight, Wand2, Sparkles, Shuffle, LayoutGrid, X,
+  ArrowLeft, Undo2, Redo2, Volume2, VolumeX, Check, Sticker, PenLine, ImagePlus,
+  StickyNote, Palette, Pencil, BringToFront, SendToBack, Copy, Trash2, Plus, Music, Crop, ChevronDown, ChevronLeft, ChevronRight, Wand2, Sparkles, Shuffle, LayoutGrid, X,
+  RotateCw, MoveDiagonal2, Smile, CloudCheck,
 } from 'lucide-react';
 import CropSheet from '../components/CropSheet.jsx';
 import { SongSheet } from '../components/MusicCassette.jsx';
 import { embedUrl, bgMusic, songName } from '../lib/music.js';
 import Page, { PAPER_TONES, PAPER_TEXTURES } from '../components/Page.jsx';
-import Doodle, { DOODLE_KINDS } from '../components/Doodle.jsx';
-import { Press, Sheet, Chip } from '../components/ui.jsx';
+import Doodle, { DOODLE_KINDS, MoodFace } from '../components/Doodle.jsx';
+import { Press, Sheet, Chip, Confirm } from '../components/ui.jsx';
 import { sound, itemSound } from '../lib/sound.js';
 import { uid } from '../lib/storage.js';
-import { dateLabel, detect, doodlesFor } from '../lib/generate.js';
+import { dateLabel, detect, doodlesFor, MOOD_LABEL } from '../lib/generate.js';
+import { MOOD_EMOJI } from '../components/Page.jsx';
 import { scenesFor } from '../lib/art.js';
 import { surprise, relayout, tidy, makeRng, TAPE_PATTERNS } from '../lib/remix.js';
 import { measureSizes, useSettle } from '../lib/settle.js';
@@ -29,6 +31,37 @@ const FONTS = [
   { id: 'label', label: 'LABEL' },
   { id: 'big', label: 'BIG' },
 ];
+const SIZES = [
+  { id: 0.8, label: 'S' },
+  { id: 1, label: 'M' },
+  { id: 1.15, label: 'L' },
+  { id: 1.3, label: 'XL' },
+];
+const RELS = ['Mom', 'Dad', 'Friend', 'Bestie', 'Sister', 'Brother', 'Partner', 'Colleague', 'Me'];
+const MOOD_ICONS = ['sun', 'leaf', 'sparkle', 'flower', 'star', 'heart', 'moon', 'cloud', 'rain', 'cup', 'face'];
+// "bits and pieces": shown as they'll look on the page
+const BITS = [
+  { type: 'nametag', props: { name: 'Someone', rel: 'friend' }, w: 32, label: 'name tag', edit: true },
+  { type: 'label', props: { text: 'a place' }, w: 34, label: 'label', edit: true },
+  { type: 'tag', props: { text: 'a wish' }, w: 30, label: 'wish tag', edit: true },
+  { type: 'quote', props: { text: 'a line to keep' }, w: 50, label: 'quote strip', edit: true },
+  { type: 'ticket', props: { from: 'Here', to: 'There' }, w: 38, label: 'ticket', edit: true },
+  { type: 'date', props: {}, w: 24, label: 'date stamp' },
+  { type: 'mood', props: {}, w: 30, label: 'mood' },
+  { type: 'photo', props: { src: null, art: 'home' }, w: 40, label: 'photo slot' },
+];
+
+// a roll of washi tape (lucide has no tape icon)
+function TapeIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="9" cy="11" r="6" />
+      <circle cx="9" cy="11" r="2" />
+      <path d="M15 11v8h6l-1.5-2L21 15h-6" />
+    </svg>
+  );
+}
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -54,7 +87,11 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   const [sheet, setSheet] = useState(null);
   const [editing, setEditing] = useState(null); // { id, text, font }
   const [cropId, setCropId] = useState(null);
-  const [hint, setHint] = useState(true);
+  const [hint, setHint] = useState(true); // stays until they move or edit something
+  const [paperAll, setPaperAll] = useState(true);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const clip = useRef(null);
   const [remix, setRemix] = useState(false);
   const [moving, setMoving] = useState(false);
   const moveT = useRef(null);
@@ -73,10 +110,17 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   const skin = entry.style;
   const selected = page.items.find((i) => i.id === sel) || null;
 
+  // 'Saved' status after every change
+  const firstRender = useRef(true);
   useEffect(() => {
-    const t = setTimeout(() => setHint(false), 5000);
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    setSavedFlash(true);
+    const t = setTimeout(() => setSavedFlash(false), 1600);
     return () => clearTimeout(t);
-  }, []);
+  }, [entry.updatedAt]);
 
   // this memory's song: background music steps aside while it's here
   const songSrc = embedUrl(entry.music);
@@ -175,13 +219,22 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
         const w = clamp(d.orig.w * (dist / d.d0), 6, 96);
         patch = { w, x: d.orig.x - (w - d.orig.w) / 2 };
       }
-      setEntry((e) => patchItem(e, d.id, patch));
+      // one update per frame keeps dragging smooth on desktop
+      d.patch = patch;
+      if (!d.raf) {
+        d.raf = requestAnimationFrame(() => {
+          d.raf = 0;
+          setEntry((e) => patchItem(e, d.id, d.patch));
+        });
+      }
     };
     const up = () => {
       const d = drag.current;
       drag.current = null;
+      if (d?.raf) cancelAnimationFrame(d.raf);
       if (d && d.moved) {
-        commit(entryRef.current, d.before);
+        setHint(false);
+        commit(d.patch ? patchItem(entryRef.current, d.id, d.patch) : entryRef.current, d.before);
         if (d.mode === 'move') itemSound.drop(d.type);
         else if (d.mode === 'scale') sound.stretch();
         else sound.tick();
@@ -232,10 +285,17 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
         openEdit(it);
         return;
       }
-      if (it.type === 'photo' && it.props?.src) {
+      if (it.type === 'photo') {
         lastTap.current = { id: null, t: 0 };
         setSel(it.id);
-        setCropId(it.id);
+        if (it.props?.src) setCropId(it.id);
+        else pickPhoto(it);
+        return;
+      }
+      if (it.type === 'mood') {
+        lastTap.current = { id: null, t: 0 };
+        setSel(it.id);
+        setSheet('mood');
         return;
       }
     }
@@ -278,6 +338,12 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     sound.tap();
     commit(patchItem(entry, selected.id, { z: maxZ() + 1 }));
   };
+  const backward = () => {
+    if (!selected) return;
+    sound.tap();
+    const minZ = Math.min(...page.items.map((i) => i.z || 1));
+    commit(patchItem(entry, selected.id, { z: minZ - 1 }));
+  };
   const duplicate = () => {
     if (!selected) return;
     sound.sticker();
@@ -287,16 +353,24 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   };
   const openEdit = (it) => {
     setSel(it.id);
-    setEditing({ id: it.id, type: it.type, text: textOf(it), font: it.props?.font || null });
+    if (it.type === 'mood') return setSheet('mood');
+    setHint(false);
+    setEditing({ id: it.id, type: it.type, text: textOf(it), font: it.props?.font || null, size: it.props?.size || 1, rel: it.props?.rel || '' });
   };
   const saveEdit = () => {
     const it = page.items.find((i) => i.id === editing.id);
     if (it) {
       const props = withText(it, editing.text.trim() || textOf(it));
       if (FONT_TYPES.includes(it.type)) props.font = editing.font || undefined;
+      if (FONT_TYPES.includes(it.type) || it.type === 'nametag') props.size = editing.size === 1 ? undefined : editing.size;
+      if (it.type === 'nametag') props.rel = editing.rel.trim();
       commit(patchItem(entry, it.id, { props }));
       sound.paper();
       track('editor_text');
+      // a bigger font or size can bump into neighbours: tidy once it has rendered
+      if ((props.font || null) !== (it.props?.font || null) || (props.size || 1) !== (it.props?.size || 1)) {
+        setTimeout(() => tidyRef.current?.(), 120);
+      }
     }
     setEditing(null);
   };
@@ -331,7 +405,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     sound.paper();
     commit({
       ...entry,
-      pages: entry.pages.map((p, i) => (i === pi ? { ...p, paper: { ...p.paper, ...patch } } : p)),
+      pages: entry.pages.map((p, i) => (paperAll || i === pi ? { ...p, paper: { ...p.paper, ...patch } } : p)),
     });
   };
   // switch pages from the pager or by swiping empty paper
@@ -345,6 +419,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   };
   const swipe = useRef(null);
   const onStageDown = (e) => {
+    if (!e.target.closest('.pi, .floatbar')) setSel(null);
     if (entry.pages.length < 2 || e.target.closest('.pi, button, .sel-handle')) return;
     swipe.current = { x: e.clientX, y: e.clientY };
   };
@@ -359,7 +434,7 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
   const addPage = () => {
     const np = {
       id: uid(),
-      paper: { texture: 'plain', tone: (page.paper?.tone + 1) % 5 || 0 },
+      paper: { ...page.paper },
       items: [{ id: uid(), type: 'tape', x: 32, y: 3, w: 36, rot: 2, z: 2, props: { pattern: 'stripes', color: 0 } }],
     };
     commit({ ...entry, pages: [...entry.pages, np] });
@@ -417,6 +492,8 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     sound.paper();
     track('remix_tidy');
   };
+  const tidyRef = useRef(null);
+  tidyRef.current = doTidy;
   // after a remix, measure the real page and untangle once (no extra undo step)
   useSettle(
     entry,
@@ -428,17 +505,45 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
     (i) => (i === pi ? pageRef.current?.querySelector('.page') : null),
   );
 
-  // keyboard (desktop)
+  // keyboard (desktop): Cmd/Ctrl Z undo, Shift+Z or Y redo, D duplicate, C/V copy-paste, [ ] layers
   useEffect(() => {
     const onKey = (e) => {
-      if (editing || sheet) return;
+      if (editing || sheet || cropId) return;
+      if (e.target.closest?.('input, textarea, [contenteditable]')) return;
       const meta = e.metaKey || e.ctrlKey;
-      if (meta && e.key.toLowerCase() === 'z') {
+      const k = e.key.toLowerCase();
+      if (meta && k === 'z') {
         e.preventDefault();
         e.shiftKey ? redo() : undo();
         return;
       }
+      if (meta && k === 'y') {
+        e.preventDefault();
+        redo();
+        return;
+      }
+      if (meta && k === 'v' && clip.current) {
+        e.preventDefault();
+        const copy = { ...clip.current, id: uid(), x: clip.current.x + 4, y: clip.current.y + 4, z: maxZ() + 1 };
+        clip.current = copy;
+        commit(mapItems(entry, (items) => [...items, copy]));
+        setSel(copy.id);
+        sound.sticker();
+        return;
+      }
       if (!selected) return;
+      if (meta && k === 'c') {
+        clip.current = selected;
+        return;
+      }
+      if (k === 'd' && !e.altKey) {
+        e.preventDefault();
+        duplicate();
+        return;
+      }
+      if (e.key === ']') return forward();
+      if (e.key === '[') return backward();
+      if (e.key === 'Enter') return openEdit(selected);
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         remove();
@@ -457,12 +562,12 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
 
   const tools = [
     { id: 'stick', label: 'Stick', tip: 'Add a sticker', Icon: Sticker },
-    { id: 'tape', label: 'Tape', tip: 'Add washi tape', Icon: Scissors },
+    { id: 'tape', label: 'Tape', tip: 'Add washi tape', Icon: TapeIcon },
     { id: 'write', label: 'Write', tip: 'Add a note or label', Icon: PenLine },
     { id: 'photo', label: 'Photo', tip: 'Add a photo', Icon: ImagePlus },
     { id: 'paper', label: 'Paper', tip: 'Change the paper', Icon: StickyNote },
     { id: 'style', label: 'Style', tip: 'Pop or Japandi look', Icon: Palette },
-    { id: 'remix', label: 'Remix', tip: 'Surprise me, shuffle or tidy', Icon: Wand2 },
+    { id: 'remix', label: 'Remix', tip: 'New layout, or tidy up', Icon: Wand2 },
   ];
   const onTool = (id) => {
     sound.tap();
@@ -487,6 +592,9 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
         <Press variant="icon" aria-label="Back to entry" onClick={() => onDone(entryRef.current)}>
           <ArrowLeft aria-hidden="true" />
         </Press>
+        <span className={`save-status ${savedFlash ? 'is-on' : ''}`} role="status" aria-live="polite">
+          <CloudCheck aria-hidden="true" /> {savedFlash ? 'Saved' : 'Saved on this device'}
+        </span>
         {songSrc ? (
           <div className={`editor-song ${songOpen ? 'is-open' : ''}`} key={songSrc}>
             <Press
@@ -527,18 +635,11 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
             onClick={() => setSheet('song')}
           >
             <Music aria-hidden="true" />
-            <span className="btn-label">{entry.music ? 'song added' : 'song'}</span>
+            <span className="btn-label">{entry.music ? 'song added' : 'add song'}</span>
           </Press>
-          <Press
-            variant="icon"
-            className="labelled"
-            aria-label={soundOn ? 'Mute crinkle sounds' : 'Turn crinkle sounds on'}
-            tip={soundOn ? 'Mute paper sounds' : 'Turn paper sounds on'}
-            aria-pressed={soundOn}
-            onClick={() => setSoundOn(!soundOn)}
-          >
-            {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-            <span className="btn-label">sounds</span>
+          <Press variant="icon" className="labelled surprise-top" sfx={null} aria-label="Surprise me" tip="New layout, paper, tapes and stickers" onClick={doSurprise}>
+            <Sparkles aria-hidden="true" />
+            <span className="btn-label">surprise me</span>
           </Press>
           <Press variant="primary" size="sm" sfx="page" className="editor-done" aria-label="Done" tip="Save and see your page" onClick={() => onDone(entryRef.current)}>
             <Check aria-hidden="true" /> <span className="done-label">Done</span>
@@ -556,7 +657,10 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
               className={moving ? 'is-moving' : ''}
               selectedId={sel}
               onItemPointerDown={onItemPointerDown}
-              onItemDoubleTap={(it) => (TEXT_TYPES.includes(it.type) ? openEdit(it) : it.type === 'photo' && it.props?.src && setCropId(it.id))}
+              onItemDoubleTap={(it) => {
+                if (TEXT_TYPES.includes(it.type) || it.type === 'mood') openEdit(it);
+                else if (it.type === 'photo') it.props?.src ? setCropId(it.id) : pickPhoto(it);
+              }}
               onPhoto={(it) => {
                 if (!drag.current?.moved) pickPhoto(it);
               }}
@@ -568,38 +672,80 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
                     type="button"
                     className="sel-handle sel-rotate"
                     aria-label="Rotate"
+                    data-tip="Drag to rotate"
                     onPointerDown={(e) => startDrag(e, it, 'rotate')}
-                  />
+                  >
+                    <RotateCw aria-hidden="true" />
+                  </button>
                   <button
                     type="button"
                     className="sel-handle sel-scale"
                     aria-label="Resize"
+                    data-tip="Drag to resize"
                     onPointerDown={(e) => startDrag(e, it, 'scale')}
-                  />
+                  >
+                    <MoveDiagonal2 aria-hidden="true" />
+                  </button>
                 </>
               )}
             />
           </div>
-          {hint ? <div className="editor-hint">Drag to move · double-tap words to edit</div> : null}
+          {hint && !selected ? (
+            <div className="editor-hint" role="status">
+              <span>Everything on this page can move. Tap to pick it up, double-tap to edit.</span>
+              <button type="button" aria-label="Got it" onClick={() => setHint(false)}>
+                <X aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+          <div className={`floatbar selbar ${selected ? 'is-on' : ''}`} aria-hidden={!selected}>
+            {selected && (TEXT_TYPES.includes(selected.type) || selected.type === 'mood') ? (
+              <Press size="sm" onClick={() => openEdit(selected)} tip="Edit (Enter)">
+                {selected.type === 'mood' ? <Smile aria-hidden="true" /> : <Pencil aria-hidden="true" />} Edit
+              </Press>
+            ) : null}
+            {selected?.type === 'photo' && selected.props?.src ? (
+              <Press size="sm" onClick={() => setCropId(selected.id)}>
+                <Crop aria-hidden="true" /> Crop
+              </Press>
+            ) : null}
+            {selected?.type === 'photo' ? (
+              <Press size="sm" onClick={() => pickPhoto(selected)}>
+                <ImagePlus aria-hidden="true" /> {selected.props?.src ? 'Change' : 'Add photo'}
+              </Press>
+            ) : null}
+            <Press variant="icon" aria-label="Bring to front" tip="Bring to front ( ] )" onClick={forward} disabled={!selected}>
+              <BringToFront aria-hidden="true" />
+            </Press>
+            <Press variant="icon" aria-label="Send to back" tip="Send to back ( [ )" onClick={backward} disabled={!selected}>
+              <SendToBack aria-hidden="true" />
+            </Press>
+            <Press variant="icon" aria-label="Duplicate" tip="Duplicate (D)" onClick={duplicate} disabled={!selected}>
+              <Copy aria-hidden="true" />
+            </Press>
+            <Press variant="icon" className="is-danger" aria-label="Delete" tip="Delete" sfx={null} onClick={remove} disabled={!selected}>
+              <Trash2 aria-hidden="true" />
+            </Press>
+          </div>
+          <div className={`floatbar remixbar ${remix && !selected ? 'is-on' : ''}`} aria-hidden={!remix || !!selected}>
+            <Press variant="primary" size="sm" sfx={null} onClick={doSurprise} tip="New layout, paper, tapes and stickers">
+              <Sparkles aria-hidden="true" /> Surprise me
+            </Press>
+            <Press size="sm" sfx={null} onClick={doLayout} aria-label="Layout" tip="Same things, new arrangement">
+              <Shuffle aria-hidden="true" /> <span className="rx-label">Layout</span>
+            </Press>
+            <Press size="sm" sfx={null} onClick={doTidy} aria-label="Tidy" tip="Neaten what's on the page">
+              <LayoutGrid aria-hidden="true" /> <span className="rx-label">Tidy</span>
+            </Press>
+            <Press variant="icon" aria-label="Close remix" onClick={() => setRemix(false)}>
+              <X aria-hidden="true" />
+            </Press>
+          </div>
         </div>
 
 
         <div className="editor-under">
-        <div className={`remixbar ${remix && !selected ? 'is-on' : ''}`} aria-hidden={!remix || !!selected}>
-          <Press variant="primary" size="sm" sfx={null} onClick={doSurprise} tip="New layout, paper, tapes and stickers">
-            <Sparkles aria-hidden="true" /> Surprise me
-          </Press>
-          <Press size="sm" sfx={null} onClick={doLayout} aria-label="Layout" tip="Same things, new arrangement">
-            <Shuffle aria-hidden="true" /> <span className="rx-label">Layout</span>
-          </Press>
-          <Press size="sm" sfx={null} onClick={doTidy} aria-label="Tidy" tip="Neaten what's on the page">
-            <LayoutGrid aria-hidden="true" /> <span className="rx-label">Tidy</span>
-          </Press>
-          <Press variant="icon" aria-label="Close remix" onClick={() => setRemix(false)}>
-            <X aria-hidden="true" />
-          </Press>
-        </div>
-        <div className={`pager ${selected || remix ? '' : 'is-on'} ${entry.pages.length < 2 ? 'is-single' : ''}`} aria-hidden={!!selected || remix}>
+        <div className={`pager is-on ${entry.pages.length < 2 ? 'is-single' : ''}`}>
           <Press variant="icon" aria-label="Previous page" disabled={pi === 0} onClick={() => goPage(pi - 1)}>
             <ChevronLeft aria-hidden="true" />
           </Press>
@@ -620,37 +766,18 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
           <Press variant="icon" aria-label="Next page" disabled={pi === entry.pages.length - 1} onClick={() => goPage(pi + 1)}>
             <ChevronRight aria-hidden="true" />
           </Press>
-          {entry.pages.length < 3 ? (
-            <Press size="sm" sfx="page" className="pager-add" aria-label="Add a page" onClick={addPage}>
-              <Plus aria-hidden="true" /> page
-            </Press>
-          ) : null}
-        </div>
-        <div className={`selbar ${selected ? 'is-on' : ''}`} aria-hidden={!selected}>
-          {selected && TEXT_TYPES.includes(selected.type) ? (
-            <Press size="sm" onClick={() => openEdit(selected)}>
-              <Pencil aria-hidden="true" /> Edit
-            </Press>
-          ) : null}
-          {selected?.type === 'photo' && selected.props?.src ? (
-            <Press size="sm" onClick={() => setCropId(selected.id)}>
-              <Crop aria-hidden="true" /> Crop
-            </Press>
-          ) : null}
-          {selected?.type === 'photo' ? (
-            <Press size="sm" onClick={() => pickPhoto(selected)}>
-              <ImagePlus aria-hidden="true" /> Photo
-            </Press>
-          ) : null}
-          <Press variant="icon" aria-label="Bring to front" onClick={forward} disabled={!selected}>
-            <BringToFront aria-hidden="true" />
-          </Press>
-          <Press variant="icon" aria-label="Duplicate" onClick={duplicate} disabled={!selected}>
-            <Copy aria-hidden="true" />
-          </Press>
-          <Press variant="icon" className="is-danger" aria-label="Delete" sfx={null} onClick={remove} disabled={!selected}>
-            <Trash2 aria-hidden="true" />
-          </Press>
+          <div className="pager-actions">
+            {entry.pages.length < 3 ? (
+              <Press size="sm" sfx="page" className="pager-add" aria-label="Add a page" tip="Add a page" onClick={addPage}>
+                <Plus aria-hidden="true" /> page
+              </Press>
+            ) : null}
+            {entry.pages.length > 1 ? (
+              <Press variant="icon" className="is-danger" sfx={null} aria-label="Remove this page" tip="Remove this page" onClick={() => setConfirmRemove(true)}>
+                <Trash2 aria-hidden="true" />
+              </Press>
+            ) : null}
+          </div>
         </div>
         </div>
 
@@ -672,7 +799,8 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
 
-      <Sheet open={sheet === 'stick'} onClose={() => setSheet(null)} title="Stickers">
+      <Sheet open={sheet === 'stick'} onClose={() => setSheet(null)} title={`Add to page ${pi + 1}`}>
+        <p className="eyebrow">stickers</p>
         <div className="tray">
           {DOODLE_KINDS.map((k) => (
             <button
@@ -686,20 +814,33 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
             </button>
           ))}
         </div>
-        <p className="eyebrow">bits and pieces</p>
-        <div className="chip-row">
-          <Chip onClick={() => openEdit(addItem('nametag', { name: 'Someone', rel: 'friend' }, 32))}>name tag</Chip>
-          <Chip onClick={() => openEdit(addItem('label', { text: 'a place' }, 34))}>label</Chip>
-          <Chip onClick={() => openEdit(addItem('tag', { text: 'a wish' }, 30))}>wish tag</Chip>
-          <Chip onClick={() => openEdit(addItem('quote', { text: 'a line to keep' }, 50))}>quote strip</Chip>
-          <Chip onClick={() => openEdit(addItem('ticket', { from: 'Here', to: 'There' }, 38))}>ticket</Chip>
-          <Chip onClick={() => addItem('date', { text: dateLabel(Date.now()) }, 24)}>date stamp</Chip>
-          <Chip onClick={() => addItem('mood', { mood: entry.mood }, 30)}>mood</Chip>
-          <Chip onClick={() => addItem('photo', { src: null }, 40)}>photo slot</Chip>
+        <p className="eyebrow">words and labels</p>
+        <div className="bits-tray">
+          {BITS.map((b) => (
+            <button
+              key={b.type}
+              type="button"
+              className="bit"
+              onClick={() => {
+                const props = b.type === 'date' ? { text: dateLabel(Date.now()) } : b.type === 'mood' ? { mood: entry.mood || 'happy' } : b.props;
+                const it = addItem(b.type, props, b.w);
+                if (b.edit) openEdit(it);
+              }}
+            >
+              <span className="bit-preview">
+                <Page
+                  page={{ paper: { tone: 0 }, items: [{ id: 'b', type: b.type, x: 6, y: 28, w: 88, rot: 0, props: b.type === 'date' ? { text: dateLabel(Date.now()) } : b.type === 'mood' ? { mood: entry.mood || 'happy' } : b.props }] }}
+                  skin={skin}
+                  className="mini"
+                />
+              </span>
+              <span>{b.label}</span>
+            </button>
+          ))}
         </div>
       </Sheet>
 
-      <Sheet open={sheet === 'tape'} onClose={() => setSheet(null)} title="Washi tape">
+      <Sheet open={sheet === 'tape'} onClose={() => setSheet(null)} title={`Washi tape for page ${pi + 1}`}>
         <div className="tape-tray">
           {TAPE_PATTERNS.map((pattern) =>
             [0, 1, 2, 3, 4].map((color) => (
@@ -722,6 +863,16 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
       </Sheet>
 
       <Sheet open={sheet === 'paper'} onClose={() => setSheet(null)} title="Paper">
+        {entry.pages.length > 1 ? (
+          <div className="scope" role="radiogroup" aria-label="Change paper for">
+            <button type="button" role="radio" aria-checked={paperAll} className={paperAll ? 'is-active' : ''} onClick={() => setPaperAll(true)}>
+              All {entry.pages.length} pages
+            </button>
+            <button type="button" role="radio" aria-checked={!paperAll} className={!paperAll ? 'is-active' : ''} onClick={() => setPaperAll(false)}>
+              Only page {pi + 1}
+            </button>
+          </div>
+        ) : null}
         <p className="eyebrow">texture</p>
         <div className="paper-row">
           {PAPER_TEXTURES.map((t) => (
@@ -756,14 +907,15 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
             </Press>
           ) : null}
           {entry.pages.length > 1 ? (
-            <Press size="sm" variant="ghost" sfx={null} onClick={removePage}>
-              <Trash2 aria-hidden="true" /> Remove this page
+            <Press size="sm" variant="ghost" sfx={null} onClick={() => setConfirmRemove(true)}>
+              <Trash2 aria-hidden="true" /> Remove page {pi + 1}
             </Press>
           ) : null}
         </div>
       </Sheet>
 
-      <Sheet open={sheet === 'style'} onClose={() => setSheet(null)} title="Page style">
+      <Sheet open={sheet === 'style'} onClose={() => setSheet(null)} title="Look of this entry">
+        <p className="muted small">Changes every page of this entry.</p>
         <div className="style-pick">
           {[
             { id: 'pop', name: 'Pop', desc: 'bold, bright, loud' },
@@ -781,7 +933,73 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
             </button>
           ))}
         </div>
+        <button type="button" className="toggle-row" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}>
+          {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+          <span>Paper sounds while editing</span>
+          <span className={`switch ${soundOn ? 'is-on' : ''}`} aria-hidden="true" />
+        </button>
       </Sheet>
+
+      <Sheet open={sheet === 'mood' && selected?.type === 'mood'} onClose={() => setSheet(null)} title="Mood">
+        {selected?.type === 'mood' ? (
+          <>
+            <p className="eyebrow">how did it feel?</p>
+            <div className="chip-row">
+              {Object.keys(MOOD_LABEL).map((m) => (
+                <Chip key={m} active={selected.props?.mood === m} onClick={() => commit(patchItem(entry, selected.id, { props: { ...selected.props, mood: m } }))}>
+                  {MOOD_LABEL[m]}
+                </Chip>
+              ))}
+            </div>
+            <p className="eyebrow">doodle</p>
+            <div className="mood-icons">
+              {MOOD_ICONS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-label={k === 'face' ? 'Face' : `${k} doodle`}
+                  className={`mood-icon ${(selected.props?.icon || '') === k ? 'is-active' : ''}`}
+                  onClick={() => commit(patchItem(entry, selected.id, { props: { ...selected.props, icon: k } }))}
+                >
+                  {k === 'face' ? <MoodFace mood={selected.props?.mood} skin={skin} /> : <Doodle kind={k} skin={skin} />}
+                </button>
+              ))}
+            </div>
+            <p className="eyebrow">or an emoji</p>
+            <div className="emoji-row">
+              {MOOD_EMOJI.map((em) => (
+                <button
+                  key={em}
+                  type="button"
+                  className={`emoji-btn ${selected.props?.icon === em ? 'is-active' : ''}`}
+                  aria-label={`Emoji ${em}`}
+                  onClick={() => commit(patchItem(entry, selected.id, { props: { ...selected.props, icon: em } }))}
+                >
+                  {em}
+                </button>
+              ))}
+            </div>
+            <div className="cta-row">
+              <Press variant="primary" onClick={() => setSheet(null)}>
+                <Check aria-hidden="true" /> Done
+              </Press>
+            </div>
+          </>
+        ) : null}
+      </Sheet>
+
+      <Confirm
+        open={confirmRemove}
+        title={`Remove page ${pi + 1}?`}
+        body="Everything on this page goes with it. You can undo right after."
+        confirmLabel="Remove page"
+        danger
+        onConfirm={() => {
+          setConfirmRemove(false);
+          removePage();
+        }}
+        onCancel={() => setConfirmRemove(false)}
+      />
 
       <CropSheet
         item={page.items.find((i) => i.id === cropId && i.props?.src) || null}
@@ -811,11 +1029,15 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
         }}
       />
 
-      <Sheet open={!!editing} onClose={() => setEditing(null)} title="Edit words">
+      <Sheet
+        open={!!editing}
+        onClose={() => setEditing(null)}
+        title={{ title: 'Edit title', note: 'Edit note', quote: 'Edit quote strip', tag: 'Edit wish tag', label: 'Edit label', nametag: 'Edit name tag', date: 'Edit date', ticket: 'Edit ticket' }[editing?.type] || 'Edit words'}
+      >
         {editing ? (
           <>
-            <label className="sr-only" htmlFor="edit-text">
-              Text
+            <label className={editing.type === 'nametag' ? 'eyebrow' : 'sr-only'} htmlFor="edit-text">
+              {editing.type === 'nametag' ? 'name' : 'Text'}
             </label>
             <textarea
               id="edit-text"
@@ -826,7 +1048,32 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
               value={editing.text}
               placeholder={editing.type === 'ticket' ? 'Delhi to Goa' : 'type here'}
               onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+              spellCheck
+              maxLength={editing.type === 'note' ? 600 : 140}
             />
+            {editing.type === 'nametag' ? (
+              <>
+                <label className="eyebrow" htmlFor="edit-rel">
+                  who are they to you?
+                </label>
+                <input
+                  id="edit-rel"
+                  className="field"
+                  value={editing.rel}
+                  maxLength={24}
+                  placeholder="friend"
+                  onChange={(e) => setEditing({ ...editing, rel: e.target.value })}
+                />
+                <div className="chip-row">
+                  {RELS.map((r) => (
+                    <Chip key={r} active={editing.rel.toLowerCase() === r.toLowerCase()} onClick={() => setEditing({ ...editing, rel: r })}>
+                      {r}
+                    </Chip>
+                  ))}
+                </div>
+              </>
+            ) : null}
+            {FONT_TYPES.includes(editing.type) ? <p className="eyebrow">font</p> : null}
             {FONT_TYPES.includes(editing.type) ? (
               <div className="chip-row">
                 {FONTS.map((f) => (
@@ -840,7 +1087,22 @@ export default function Editor({ entry: initial, onSave, onDone, soundOn, setSou
                 ))}
               </div>
             ) : null}
+            {FONT_TYPES.includes(editing.type) || editing.type === 'nametag' ? (
+              <>
+                <p className="eyebrow">size</p>
+                <div className="chip-row" role="radiogroup" aria-label="Text size">
+                  {SIZES.map((z) => (
+                    <Chip key={z.id} active={editing.size === z.id} onClick={() => setEditing({ ...editing, size: z.id })}>
+                      {z.label}
+                    </Chip>
+                  ))}
+                </div>
+              </>
+            ) : null}
             <div className="cta-row">
+              <Press variant="ghost" onClick={() => setEditing(null)}>
+                Cancel
+              </Press>
               <Press variant="primary" onClick={saveEdit}>
                 <Check aria-hidden="true" /> Save
               </Press>
